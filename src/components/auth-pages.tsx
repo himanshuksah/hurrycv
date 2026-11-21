@@ -98,7 +98,13 @@ export function ResetPasswordPage() {
   const [busy, setBusy] = useState(false);
   const [resetLinkState, setResetLinkState] = useState<ResetLinkState>("invalid");
 
-  useEffect(() => { setResetLinkState(getResetLinkState(window.location.hash)); }, []);
+  useEffect(() => {
+    setResetLinkState(getResetLinkState(window.location.hash));
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") setResetLinkState("ready");
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
   async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (password.length < 8) { toast.error("Use at least 8 characters for your new password."); return; } setBusy(true); const { error } = await supabase.auth.updateUser({ password }); setBusy(false); if (error) { toast.error(error.message); return; } toast.success("Your password has been updated."); await navigate({ to: "/dashboard" }); }
 
   const message = resetLinkState === "expired"
