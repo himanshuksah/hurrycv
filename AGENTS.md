@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+
+- Keep public page layout and shared sample template data in reusable frontend modules so the Phase 1 site remains portable to the planned PHP/MySQL backend.

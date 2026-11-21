@@ -1,0 +1,10 @@
+# HurryCV roadmap
+
+- [x] Phase 1 — public brand, templates, information pages, legal pages, SEO, and responsive verification
+- [ ] Phase 2 — PHP/MySQL identity, authorization, session security, export/deletion foundations
+- [ ] Phase 3 — CV data and dashboard
+- [ ] Phase 4 — builder and templates
+- [ ] Phase 5 — PDF quality
+- [ ] Phase 6 — resume import
+- [ ] Phase 7 — administration
+- [ ] Phase 8 — production hardening and Hostinger handoff
