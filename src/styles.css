@@ -225,16 +225,16 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes auth-brand-settle {
+@keyframes auth-intro-settle {
   from { opacity: 0; transform: translateY(-0.5rem); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.auth-brand-entry { animation: auth-brand-settle 420ms ease-out both; }
+.auth-intro-entry { animation: auth-intro-settle 420ms ease-out both; }
 .auth-card-entry { animation: auth-rise 520ms 90ms ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-brand-entry, .auth-card-entry { animation: none; }
+  .auth-intro-entry, .auth-card-entry { animation: none; }
 }
 
 @media print {
