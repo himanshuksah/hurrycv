@@ -103,20 +103,20 @@ export function ResetPasswordPage() {
     const linkState = getResetLinkState(window.location.hash);
     setResetLinkState(linkState);
     void supabase.auth.getSession().then(({ data }) => {
-      const hasRecoveryMarker = window.sessionStorage.getItem(recoveryMarkerKey) === "true";
+      const hasRecoveryMarker = window.localStorage.getItem(recoveryMarkerKey) === "true";
       if (canUseExistingRecoverySession(linkState, Boolean(data.session), hasRecoveryMarker)) {
         setResetLinkState("ready");
       }
     });
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
-        window.sessionStorage.setItem(recoveryMarkerKey, "true");
+        window.localStorage.setItem(recoveryMarkerKey, "true");
         setResetLinkState("ready");
       }
     });
     return () => data.subscription.unsubscribe();
   }, []);
-  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (password.length < 8) { toast.error("Use at least 8 characters for your new password."); return; } setBusy(true); const { error } = await supabase.auth.updateUser({ password }); setBusy(false); if (error) { toast.error(error.message); return; } window.sessionStorage.removeItem(recoveryMarkerKey); toast.success("Your password has been updated."); await navigate({ to: "/dashboard" }); }
+  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (password.length < 8) { toast.error("Use at least 8 characters for your new password."); return; } setBusy(true); const { error } = await supabase.auth.updateUser({ password }); setBusy(false); if (error) { toast.error(error.message); return; } window.localStorage.removeItem(recoveryMarkerKey); toast.success("Your password has been updated."); await navigate({ to: "/dashboard" }); }
 
   const message = resetLinkState === "expired"
     ? "This password-reset link has expired or has already been used. If this tab was opened from the latest link, return to it and choose your new password. Otherwise, request a new link."

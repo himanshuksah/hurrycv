@@ -35,7 +35,7 @@ describe("password-reset links", () => {
     expect(getResetLinkState("#access_token=token&type=recovery")).toBe("ready");
   });
 
-  it("keeps a recovery form available when the opened link has already established a session", () => {
+  it("keeps a recovery form available after the recovery session has been established", () => {
     expect(canUseExistingRecoverySession("expired", true, true)).toBe(true);
   });
 
