@@ -23,7 +23,7 @@ const workspaceLinks = [
 
 export function SiteBrand() {
   return (
-    <div className="inline-flex items-center gap-4">
+    <div className="inline-flex items-center gap-2.5">
       <Link to="/" className="grid h-14 w-16 shrink-0 place-items-center" aria-label="HurryCV home"><img src={hurrycvLogo.url} alt="" className="h-full w-full object-contain" /></Link>
       <span className="grid leading-none">
         <Link to="/" className="text-xl font-extrabold tracking-normal text-foreground" aria-label="HurryCV home">HurryCV</Link>
