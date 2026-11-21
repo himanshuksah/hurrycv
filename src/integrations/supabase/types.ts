@@ -84,32 +84,41 @@ export type Database = {
       }
       cvs: {
         Row: {
+          archived_at: string | null
           completion: number
           created_at: string
           document: Json
           id: string
           owner_id: string
+          resume_convention: string
           selected_template: string
+          target_country: string
           title: string
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
           completion?: number
           created_at?: string
           document?: Json
           id?: string
           owner_id: string
+          resume_convention?: string
           selected_template?: string
+          target_country?: string
           title?: string
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
           completion?: number
           created_at?: string
           document?: Json
           id?: string
           owner_id?: string
+          resume_convention?: string
           selected_template?: string
+          target_country?: string
           title?: string
           updated_at?: string
         }

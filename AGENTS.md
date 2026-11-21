@@ -36,3 +36,4 @@ use the editor.
 - Keep CV normalization and completion rules in a browser-safe domain module; call authenticated server functions for every private CV and AI operation.
 - Keep account exports and deletion-request transitions inside authenticated server functions; browser code only downloads its returned owner-scoped data and ends the local session.
 - Keep account profile changes owner-scoped through authenticated server functions; session revocation uses the managed authentication client so session tokens never enter application data.
+- Keep expanded CV sections inside the browser-safe CV document contract, while archive, duplication, restoration, and permanent removal remain owner-scoped server functions.
