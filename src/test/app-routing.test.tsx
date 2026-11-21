@@ -21,6 +21,10 @@ describe("App routing", () => {
       "/faq",
       "/privacy",
       "/terms",
+      "/auth",
+      "/reset-password",
+      "/dashboard",
+      "/sitemap.xml",
     ].forEach((path) => {
       const matches = router.matchRoutes(path);
       expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);

@@ -1,4 +1,4 @@
-export function pageHead(title: string, description: string, path: string) {
+export function pageHead(title: string, description: string, path: string, noindex = false) {
   return {
     meta: [
       { title: `${title} | HurryCV` },
@@ -8,6 +8,7 @@ export function pageHead(title: string, description: string, path: string) {
       { property: "og:type", content: "website" },
       { property: "og:url", content: path },
       { name: "twitter:card", content: "summary_large_image" },
+      ...(noindex ? [{ name: "robots", content: "noindex, nofollow" }] : []),
     ],
     links: [{ rel: "canonical", href: path }],
   };

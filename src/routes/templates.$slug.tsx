@@ -3,6 +3,7 @@ import { TemplateDetailPage, templates } from "@/components/public-site";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/templates/$slug")({
+  staticData: { sitemap: true },
   head: ({ params }) => {
     const template = templates.find((item) => item.slug === params.slug);
     const name = template?.name ?? "Template";

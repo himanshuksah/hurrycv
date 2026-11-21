@@ -32,3 +32,4 @@ use the editor.
 ## Project architecture
 
 - Keep public page layout and shared sample template data in reusable frontend modules so the Phase 1 site remains portable to the planned PHP/MySQL backend.
+- Keep public CV template definitions in a browser-safe data module so template previews and the sitemap derive from the same source.
