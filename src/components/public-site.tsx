@@ -4,6 +4,7 @@ import {
   BriefcaseBusiness,
   Check,
   ChevronDown,
+  CircleDollarSign,
   CircleHelp,
   FilePlus2,
   FileCheck2,
@@ -13,11 +14,17 @@ import {
   Layers3,
   Menu,
   MessageCircleMore,
+  MessagesSquare,
+  Plug,
+  Puzzle,
+  ShoppingCart,
   ShieldCheck,
   Scale,
   Sparkles,
   UsersRound,
+  Wrench,
   X,
+  Youtube,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -86,6 +93,9 @@ function Header() {
 }
 
 function Footer() {
+  const currentYear = new Date().getUTCFullYear();
+  const copyrightYears = currentYear === 2026 ? "2026" : `2026 - ${currentYear}`;
+
   return (
     <footer className="border-t border-border bg-card">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_0.9fr_1fr] lg:px-8">
@@ -95,16 +105,20 @@ function Footer() {
           <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-hover"><HeartHandshake size={17} /> Technical Himanshu</a>
         </div>
         <FooterGroup title="Quick links" links={[{ to: "/templates", label: "Create a CV", icon: FilePlus2 }, { to: "/templates", label: "Browse templates", icon: BriefcaseBusiness }, { to: "/features", label: "CV features", icon: UsersRound }, { to: "/how-it-works", label: "How it works", icon: CircleHelp }]} />
-        <FooterGroup title="HurryCV" links={[{ to: "/about", label: "About us", icon: Info }, { to: "/contact", label: "Contact us", icon: MessageCircleMore }, { to: "/privacy", label: "Privacy policy", icon: ShieldCheck }, { to: "/terms", label: "Terms & conditions", icon: Scale }, { to: "/faq", label: "Frequently asked questions", icon: CircleHelp }]} />
-        <div><h2 className="text-base font-extrabold text-foreground">From Technical Himanshu</h2><div className="mt-4 grid gap-3 text-sm leading-6 text-muted-foreground"><a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:text-primary-hover">Visit Technical Himanshu</a><p>More useful products and tools will be added here as their links become available.</p></div></div>
+        <FooterGroup title="HurryCV" links={[{ to: "/about", label: "About us", icon: Info }, { to: "/contact", label: "Contact us", icon: MessageCircleMore }, { to: "/privacy", label: "Privacy policy", icon: ShieldCheck }, { to: "/terms", label: "Terms & conditions", icon: Scale }, { to: "/refund-returns", label: "Refund & Return", icon: CircleDollarSign }, { to: "/faq", label: "Frequently asked questions", icon: CircleHelp }]} />
+        <FooterExternalGroup title="From Technical Himanshu" links={[{ label: "Our Portfolio", href: "https://technicalhimanshu.in/", icon: BriefcaseBusiness }, { label: "BundleCraft Plugin", href: "https://bundlecraft.technicalhimanshu.in/", icon: Puzzle }, { label: "ChatConnect Plugin", href: "https://chatconnect.technicalhimanshu.in/", icon: MessagesSquare }, { label: "SastaGPL - Marketplace", href: "https://sastagpl.in/", icon: ShoppingCart }, { label: "Toolify - Tools Hub", href: "https://toolifypro.in/", icon: Wrench }, { label: "WordPress Plugins", href: "https://wordpress.org/plugins/search/technicalhimanshu", icon: Plug }, { label: "YouTube Tutorial", href: "https://www.youtube.com/@TechFixHUB", icon: Youtube }]} />
       </div>
-      <div className="border-t border-border bg-secondary px-5 py-5 text-center text-sm text-muted-foreground"><span className="font-semibold text-primary">HurryCV</span> © 2026 All rights reserved. Created by <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">Technical Himanshu</a>.</div>
+      <div className="border-t border-border bg-secondary px-5 py-5 text-center text-sm text-muted-foreground"><Link to="/" className="font-semibold text-primary hover:underline">HurryCV</Link> Copyright © {copyrightYears} All Rights Reserved. Created with <span aria-label="love" role="img">❤️</span> By <a href="https://technicalhimanshu.in/" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">Technical Himanshu</a>.</div>
     </footer>
   );
 }
 
-function FooterGroup({ title, links }: { title: string; links: { to: "/templates" | "/features" | "/how-it-works" | "/about" | "/contact" | "/faq" | "/privacy" | "/terms"; label: string; icon: typeof FileCheck2 }[] }) {
+function FooterGroup({ title, links }: { title: string; links: { to: "/templates" | "/features" | "/how-it-works" | "/about" | "/contact" | "/faq" | "/privacy" | "/terms" | "/refund-returns"; label: string; icon: typeof FileCheck2 }[] }) {
   return <div><h2 className="text-base font-extrabold text-foreground">{title}</h2><div className="mt-4 grid gap-3">{links.map((link) => { const Icon = link.icon; return <Link key={link.label} to={link.to} className="flex items-center gap-3 text-sm text-muted-foreground transition hover:text-primary"><Icon size={17} strokeWidth={1.9} />{link.label}</Link>; })}</div></div>;
+}
+
+function FooterExternalGroup({ title, links }: { title: string; links: { label: string; href: string; icon: typeof FileCheck2 }[] }) {
+  return <div><h2 className="text-base font-extrabold text-foreground">{title}</h2><div className="mt-4 grid gap-3">{links.map((link) => { const Icon = link.icon; return <a key={link.label} href={link.href} target="_blank" rel="noreferrer" className="flex items-center gap-3 text-sm text-muted-foreground transition hover:text-primary"><Icon size={17} strokeWidth={1.9} />{link.label}</a>; })}</div></div>;
 }
 
 export function PublicLayout({ children }: { children: ReactNode }) {

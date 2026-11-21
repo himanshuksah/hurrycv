@@ -21,6 +21,7 @@ describe("App routing", () => {
       "/faq",
       "/privacy",
       "/terms",
+      "/refund-returns",
       "/auth",
       "/reset-password",
       "/dashboard",

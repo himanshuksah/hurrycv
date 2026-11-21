@@ -18,6 +18,7 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundReturnsRouteImport } from './routes/refund-returns'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TemplatesRouteImport } from './routes/templates'
@@ -70,6 +71,11 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundReturnsRoute = RefundReturnsRouteImport.update({
+  id: '/refund-returns',
+  path: '/refund-returns',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-returns': typeof RefundReturnsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/templates': typeof TemplatesRouteWithChildren
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-returns': typeof RefundReturnsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/templates': typeof TemplatesRouteWithChildren
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-returns': typeof RefundReturnsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/templates': typeof TemplatesRouteWithChildren
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/how-it-works'
     | '/privacy'
+    | '/refund-returns'
     | '/reset-password'
     | '/sitemap.xml'
     | '/templates'
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/how-it-works'
     | '/privacy'
+    | '/refund-returns'
     | '/reset-password'
     | '/sitemap.xml'
     | '/templates'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/features'
     | '/how-it-works'
     | '/privacy'
+    | '/refund-returns'
     | '/reset-password'
     | '/sitemap.xml'
     | '/templates'
@@ -249,6 +261,7 @@ export interface RootRouteChildren {
   FeaturesRoute: typeof FeaturesRoute
   HowItWorksRoute: typeof HowItWorksRoute
   PrivacyRoute: typeof PrivacyRoute
+  RefundReturnsRoute: typeof RefundReturnsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TemplatesRoute: typeof TemplatesRouteWithChildren
@@ -318,6 +331,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-returns': {
+      id: '/refund-returns'
+      path: '/refund-returns'
+      fullPath: '/refund-returns'
+      preLoaderRoute: typeof RefundReturnsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -425,6 +445,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturesRoute: FeaturesRoute,
   HowItWorksRoute: HowItWorksRoute,
   PrivacyRoute: PrivacyRoute,
+  RefundReturnsRoute: RefundReturnsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TemplatesRoute: TemplatesRouteWithChildren,
