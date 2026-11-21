@@ -18,7 +18,7 @@ All private data receives row-level access rules: users only see and modify rows
 
 ### Identity and access
 
-- `profiles`: one profile per authenticated account (full name, avatar path, locale, onboarding state, deletion state, and save-recovery preferences); created by a signup trigger.
+- `profiles`: one profile per authenticated account (full name, avatar path, locale, onboarding state, deletion state, and save-recovery preferences); created by a signup trigger. English is the initial interface locale, with Unicode-safe fields and readiness for future translations.
 - `user_roles`: separate role assignments (`user`, `admin`) with a security-definer role-check helper; roles never live on profiles or client storage.
 - `plans`, `entitlements`, `subscriptions`: future-ready catalog and account capability records. The initial free plan grants all launch capabilities.
 - `activity_logs`: actor, action, entity, metadata, and timestamp for administrative and sensitive account events.
@@ -27,10 +27,10 @@ All private data receives row-level access rules: users only see and modify rows
 
 ### CV domain
 
-- `cvs`: owner, title, selected template, paper size, design settings, template-specific settings, section order, visibility, version, timestamps, and soft-delete state.
+- `cvs`: owner, title, selected template, paper size, target country/resume convention, design settings, template-specific settings, section order, visibility, version, timestamps, and soft-delete state.
 - `cv_sections`: normalized, ordered section records with an enabled state and JSON content for built-in and custom sections.
 - `cv_assets`: profile photo and other CV-safe asset references, owned by the CV user.
-- `resume_imports`: private original-file metadata, extraction status, source text, parsed draft JSON, error state, and timestamps.
+- `resume_imports`: private original-file metadata, content fingerprint for duplicate detection, extraction status, source text, parsed draft JSON, error state, and timestamps.
 - `cv_versions`: immutable, owner-scoped snapshots used for undo/redo checkpoints, automatic recovery, conflict recovery, and future history/restore.
 
 ### Content and operations
@@ -75,8 +75,8 @@ Each public page receives its own title, description, Open Graph metadata, and s
 ## CV data contract and editor
 
 - Canonical CV document consists of `personal`, `summary`, `experience[]`, `education[]`, `skills[]`, `projects[]`, `certifications[]`, `languages[]`, `awards[]`, `volunteering[]`, `publications[]`, `references[]`, `interests[]`, and `customSections[]`.
-- Records have stable IDs, ordering, visibility, and typed fields. Dates, URLs, bullets, labels, and optional fields are modeled explicitly so a template can render them predictably.
-- Editor state separates content from presentation: template key, font choice, color theme, page size (A4/US Letter), photo selection, enabled sections, drag-sort order, and validated template-specific options such as header treatment, accent placement, spacing, or sidebar behavior.
+- Records have stable IDs, ordering, visibility, and typed fields. Dates, URLs, bullets, labels, and optional fields are modeled explicitly so a template can render them predictably across scripts and languages. Photo, date of birth, address, nationality, and other country-sensitive personal fields remain optional.
+- Editor state separates content from presentation: template key, target country/resume convention, font choice, color theme, page size (A4/US Letter), optional photo selection, enabled sections, drag-sort order, and validated template-specific options such as header treatment, accent placement, spacing, or sidebar behavior.
 - The builder provides a stepper for focused editing and a live desktop/mobile preview beside it. Users can add/remove/reorder/hide sections, duplicate an entire section or individual record, change template, and never need to re-enter shared information.
 - Implement local in-session undo/redo for typed and structural edits, with durable autosave recovery checkpoints. The interface shows `Saving`, `Saved`, `Offline changes`, `Retrying`, or `Recovery available` states and lets users restore an interrupted edit safely.
 - Calculate a non-punitive CV completion indicator from essential profile, experience/education, skills, summary, and contact data. Show actionable missing areas without blocking export or using a score that implies hiring likelihood.
@@ -85,21 +85,21 @@ Each public page receives its own title, description, Open Graph metadata, and s
 
 - Define a versioned `TemplateDefinition` contract: metadata, supported sections, layout tokens, typography rules, and renderer components.
 - Keep CV content independent of template markup. Every template consumes the same validated CV document, enabling instant template switching.
-- Build original launch templates across professional, modern, minimalist, ATS, creative, student, executive, and technical categories. Start with 10 complete templates and grow to 15 from the same engine.
+- Build original launch templates across professional, modern, minimalist, ATS, creative, student, executive, and technical categories. Start with 10 complete templates and grow to 15 from the same engine. Template typography and layout must safely render Unicode, long names, missing profile photos, and country-appropriate content choices.
 - Use a shared section renderer, reusable date/contact/link primitives, overflow/page-break rules, accessible previews, and visual regression checks for long multi-page CVs. Preview layout tokens and PDF layout tokens are tested as a matched pair, so the on-screen preview closely represents the downloaded PDF.
 
 ## PDF generation
 
 - Create a dedicated PDF adapter using the canonical CV contract and `@react-pdf/renderer` (or an Edge-compatible equivalent confirmed during implementation). It generates selectable text, embedded approved fonts, clickable links, photo support, A4/US Letter documents, and controlled multi-page breaks.
-- Keep screen-preview renderers and PDF renderers separate but driven by the same template definition. Test each launch template with sparse, typical, lengthy, and multi-page CV fixtures; compare preview/PDF layout behavior to catch clipping, overlaps, broken links, and page-break regressions.
+- Keep screen-preview renderers and PDF renderers separate but driven by the same template definition. Test each launch template with realistic short, typical, lengthy, and multi-page CV fixtures, including missing-photo, international-character, and long-name cases; compare preview/PDF layout behavior to catch clipping, overlaps, broken links, and page-break regressions.
 - Generate downloads only for the owner through authenticated operations; no public document URLs or cross-user document access.
 
 ## Existing CV import and parsing
 
-- Accept PDF and DOCX with explicit type/size validation. Store originals only in the private `resume-imports` bucket.
+- Accept PDF and DOCX with explicit type/size validation. Calculate a privacy-preserving content fingerprint to warn about potential duplicate uploads, then store originals only in the private `resume-imports` bucket.
 - Parse in an authenticated, Edge-compatible pipeline: extract text from PDF/DOCX, map detectable entities into the canonical CV draft, retain detected columns/reading order, record field-level and overall confidence/status, then present an editable review before creating a CV.
 - For scanned PDFs, use a private OCR step after text extraction detects no usable text. OCR output is explicitly marked lower-confidence, reviewable, and never treated as authoritative.
-- Preserve source text and parsed draft for recovery, never overwrite a user’s existing CV automatically, and fall back gracefully to manual entry when text extraction, multi-column ordering, or OCR confidence is poor.
+- Preserve source text and parsed draft for recovery, never overwrite a user’s existing CV automatically, and fall back gracefully to manual entry when text extraction, multi-column ordering, or OCR confidence is poor. A duplicate warning offers review or intentional re-import; it never merges CVs automatically.
 - Validate the chosen parsing packages against the Edge runtime before implementation. If a capability needs a non-Edge document service, isolate it behind a server route and keep all files private; no secrets reach the browser.
 
 ## Security, privacy, and resilience
@@ -113,21 +113,21 @@ Each public page receives its own title, description, Open Graph metadata, and s
 
 ## Implementation phases
 
-1. **Foundation and brand** — enable Lovable Cloud, install only needed UI/PDF/import libraries, build HurryCV design tokens/wordmark, public shell, SEO, and all static public/legal routes. **Acceptance:** every public route is responsive, accessible, branded, metadata-complete, and has no placeholder content.
+1. **Foundation and brand** — build HurryCV design tokens/wordmark, blue-and-white public shell, responsive homepage, template gallery and individual previews, Features, How It Works, About, Contact, FAQ, Privacy, and Terms pages; add route-specific SEO and the TechnicalHimanshu attribution. Establish English as the first locale with Unicode-ready visible copy and data conventions. **Acceptance:** every public route is responsive, accessible, branded, metadata-complete, original, and has no placeholder content; desktop, tablet, and mobile navigation all work. No authentication, database-dependent feature, CV editor, PDF generation, or resume parsing ships in this phase.
 2. **Identity and authorization** — schema migrations, secure profile trigger, roles, email authentication, verification/recovery/reset, security-session controls, login-attempt protection, export/deletion foundations, protected route gate, and tests for access rules. **Acceptance:** verification/recovery work, session revocation is secure, deletion/export demand confirmation, and users/admins can access only authorized data and screens.
-3. **CV data and dashboard** — CV schema, RLS, dashboard, create/duplicate/archive/list flows, editable profile, completion indicators, version checkpoints, autosave, visible save state, and recovery. **Acceptance:** multiple independent CVs persist safely; interrupted changes can be recovered; completion feedback is accurate and never blocks a user.
+3. **CV data and dashboard** — CV schema, RLS, dashboard, create/duplicate/archive/list flows, editable profile, completion indicators, version checkpoints, autosave, visible save state, recovery, and target-country/resume-convention selection. **Acceptance:** multiple independent CVs persist safely; interrupted changes can be recovered; completion feedback is accurate and never blocks a user; sensitive personal information remains optional.
 4. **Builder and templates** — canonical CV forms, stepper, live preview, undo/redo, drag ordering, section/record duplication, section controls, design controls, validated template-specific customizations, template gallery/details, and 10 original launch templates. **Acceptance:** every section stays editable, all editor operations are reversible, template changes preserve data, and each template supports its declared options.
 5. **PDF quality** — PDF adapter, A4/Letter, font/image/link support, long-document fixtures, download UI, preview/PDF parity tests, and comprehensive visual multi-page testing. **Acceptance:** all templates produce non-overlapping, selectable, correctly paginated PDFs whose output closely matches their previews.
-6. **Resume import** — private upload, PDF/DOCX extraction, OCR planning and implementation for scans, multi-column parsing safeguards, confidence indicators, structured draft review/correction, import-to-new-CV flow, failure handling, and security tests. **Acceptance:** originals remain private, users see confidence and can correct every field, and poor/scanned/multi-column inputs degrade safely to review rather than corrupting a CV.
+6. **Resume import** — private upload, duplicate detection, PDF/DOCX extraction, OCR planning and implementation for scans, multi-column parsing safeguards, confidence indicators, structured draft review/correction, import-to-new-CV flow, failure handling, and security tests. **Acceptance:** originals remain private, duplicate uploads are clearly surfaced without automatic merging, users see confidence and can correct every field, and poor/scanned/multi-column inputs degrade safely to review rather than corrupting a CV.
 7. **Administration** — secured admin dashboard, user/template/category/message/site-settings management, draft template preview, revision review, publish/unpublish/rollback workflow, featured controls, activity logs, and analytics. **Acceptance:** only authorized administrators can preview/publish templates; public galleries show only published revisions; all publishing actions are auditable.
 8. **Production hardening** — performance profiling, accessibility review, responsive browser validation, abuse controls, data-retention behavior, full security and multi-page regression suite, custom-domain configuration, monitoring, and launch checklist. **Acceptance:** critical flows pass end-to-end tests, private-access checks resist direct-request attempts, launch monitoring is active, and `hurrycv.com` is production-ready.
 
 ## Acceptance gates
 
-- A user can register, verify, recover access, manage sessions, export/delete their data securely, create multiple independent CVs, edit every imported or entered field, use undo/redo and recovery, switch templates without data loss, and receive a preview-matched multi-page PDF.
+- A user can register, verify, recover access, manage sessions, export/delete their data securely, create multiple independent CVs, select appropriate international CV conventions, edit every imported or entered field, use undo/redo and recovery, switch templates without data loss, and receive a preview-matched multi-page PDF.
 - A second user cannot read another user’s CV, upload, profile asset, import, or download through either the UI or direct requests.
 - An ordinary user cannot enter or operate the admin area; administrative preview/publishing actions are recorded and reversible through controlled template revisions.
-- Every launch template is original, mobile-previewable, printable, checked with long multi-page content, and has only safe declared customization options.
+- Every launch template is original, mobile-previewable, printable, checked with short/long/multi-page, missing-photo, Unicode, and long-name content, and has only safe declared customization options.
 - The free entitlement works today while premium templates/features can be enabled later through server-side entitlements.
 
 ## Technical details requiring final implementation validation
