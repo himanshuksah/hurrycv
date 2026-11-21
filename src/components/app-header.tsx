@@ -1,0 +1,86 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { FileCheck2, LayoutDashboard, LogOut, Menu, Plus, UserRound, X } from "lucide-react";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+
+type HeaderVariant = "public" | "workspace";
+
+const publicLinks = [
+  { to: "/templates" as const, label: "Templates" },
+  { to: "/features" as const, label: "Features" },
+  { to: "/how-it-works" as const, label: "How it works" },
+  { to: "/faq" as const, label: "FAQ" },
+];
+
+const workspaceLinks = [
+  { to: "/dashboard" as const, label: "My CVs", icon: LayoutDashboard },
+  { to: "/templates" as const, label: "Templates", icon: FileCheck2 },
+];
+
+export function SiteBrand() {
+  return (
+    <div className="inline-flex items-center gap-3">
+      <span className="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground shadow-brand">
+        <FileCheck2 size={19} strokeWidth={2.5} />
+      </span>
+      <span className="grid leading-none">
+        <Link to="/" className="text-lg font-extrabold tracking-normal text-foreground" aria-label="HurryCV home">HurryCV</Link>
+        <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-1 text-[0.7rem] font-semibold text-muted-foreground hover:text-primary">by Technical Himanshu</a>
+      </span>
+    </div>
+  );
+}
+
+export function AppHeader({ variant }: { variant: HeaderVariant }) {
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const isWorkspace = variant === "workspace";
+
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  }
+
+  const links = isWorkspace ? workspaceLinks : publicLinks;
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 lg:px-8">
+        <SiteBrand />
+        <nav className="hidden items-center gap-7 md:flex" aria-label={isWorkspace ? "Workspace navigation" : "Main navigation"}>
+          {links.map((item) => {
+            const Icon = "icon" in item ? item.icon : undefined;
+            return (
+              <Link key={item.to} to={item.to} activeOptions={{ exact: item.to === "/dashboard" }} activeProps={{ className: "text-primary" }} inactiveProps={{ className: "text-muted-foreground" }} className="inline-flex items-center gap-2 text-sm font-medium transition hover:text-foreground">
+                {Icon ? <Icon size={16} /> : null}{item.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="hidden items-center gap-2 md:flex">
+          {isWorkspace ? <><Button asChild variant="text" size="sm"><Link to="/settings"><UserRound size={16} />Account</Link></Button><Button variant="secondary" size="sm" onClick={() => void signOut()}><LogOut size={16} />Sign out</Button><Button asChild size="sm"><Link to="/cvs/new"><Plus size={16} />Create CV</Link></Button></> : <><Button asChild variant="text"><Link to="/auth">Sign in</Link></Button><Button asChild><Link to="/templates">Create my CV <Plus size={16} /></Link></Button></>}
+        </div>
+        <Button variant="secondary" size="icon" className="md:hidden" aria-label="Toggle navigation" onClick={() => setOpen((value) => !value)}>
+          {open ? <X size={19} /> : <Menu size={19} />}
+        </Button>
+      </div>
+      {open ? (
+        <nav className="border-t border-border bg-background px-5 py-4 md:hidden" aria-label={isWorkspace ? "Workspace navigation" : "Main navigation"}>
+          <div className="mx-auto grid max-w-7xl gap-1">
+            {links.map((item) => {
+              const Icon = "icon" in item ? item.icon : undefined;
+              return <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">{Icon ? <Icon size={17} /> : null}{item.label}</Link>;
+            })}
+            {isWorkspace ? <><Link to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium hover:bg-accent"><UserRound size={17} />Account</Link><Button className="mt-2" asChild><Link to="/cvs/new" onClick={() => setOpen(false)}><Plus size={17} />Create CV</Link></Button><Button variant="text" className="mt-1 justify-start" onClick={() => void signOut()}><LogOut size={17} />Sign out</Button></> : <><Link to="/auth" onClick={() => setOpen(false)} className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Sign in</Link><Button asChild className="mt-2"><Link to="/templates" onClick={() => setOpen(false)}>Create my CV <Plus size={17} /></Link></Button></>}
+          </div>
+        </nav>
+      ) : null}
+    </header>
+  );
+}

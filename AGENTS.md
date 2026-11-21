@@ -40,3 +40,4 @@ use the editor.
 - Keep authentication form validation in a browser-safe domain module so the public account experience remains portable to the planned PHP/MySQL backend.
 - Keep CV builder design settings and section order inside the portable CV document contract, while the selected template remains a searchable CV field.
 - Keep CV screen previews and print output on one reusable browser-safe document renderer so PDF layout remains aligned with the selected template and design settings.
+- Keep public and signed-in navigation in one reusable browser-safe header so HurryCV’s brand and responsive behavior stay consistent across the product.

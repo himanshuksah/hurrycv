@@ -12,7 +12,6 @@ import {
   HeartHandshake,
   Info,
   Layers3,
-  Menu,
   MessageCircleMore,
   MessagesSquare,
   Plug,
@@ -23,74 +22,15 @@ import {
   Sparkles,
   UsersRound,
   Wrench,
-  X,
   Youtube,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
+import { AppHeader, SiteBrand } from "@/components/app-header";
 import { Button } from "@/components/ui/button";
 import { templates, type Template } from "@/lib/template-data";
 
 export { templates, type Template } from "@/lib/template-data";
-
-const navItems = [
-  { to: "/templates" as const, label: "Templates" },
-  { to: "/features" as const, label: "Features" },
-  { to: "/how-it-works" as const, label: "How it works" },
-  { to: "/faq" as const, label: "FAQ" },
-];
-
-function Logo() {
-  return (
-    <div className="inline-flex items-center gap-3">
-      <span className="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground shadow-brand">
-        <FileCheck2 size={19} strokeWidth={2.5} />
-      </span>
-      <span className="grid leading-none">
-        <Link to="/" className="text-lg font-extrabold tracking-normal text-foreground" aria-label="HurryCV home">HurryCV</Link>
-        <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-1 text-[0.7rem] font-semibold text-muted-foreground hover:text-primary">by Technical Himanshu</a>
-      </span>
-    </div>
-  );
-}
-
-function Header() {
-  const [open, setOpen] = useState(false);
-  return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 lg:px-8">
-        <Logo />
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Main navigation">
-          {navItems.map((item) => (
-            <Link key={item.to} to={item.to} className="text-sm font-medium text-muted-foreground transition hover:text-foreground">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="hidden items-center gap-2 md:flex">
-          <Button asChild variant="text"><Link to="/auth">Sign in</Link></Button>
-          <Button asChild><Link to="/templates">Create my CV <ArrowRight size={16} /></Link></Button>
-        </div>
-        <Button variant="secondary" size="icon" className="md:hidden" aria-label="Toggle navigation" onClick={() => setOpen((value) => !value)}>
-          {open ? <X size={19} /> : <Menu size={19} />}
-        </Button>
-      </div>
-      {open ? (
-        <nav className="border-t border-border bg-background px-5 py-4 md:hidden" aria-label="Mobile navigation">
-          <div className="mx-auto grid max-w-7xl gap-1">
-            {navItems.map((item) => (
-              <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">
-                {item.label}
-              </Link>
-            ))}
-            <Link to="/auth" onClick={() => setOpen(false)} className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Sign in</Link>
-            <Button asChild className="mt-2"><Link to="/templates" onClick={() => setOpen(false)}>Create my CV <ArrowRight size={16} /></Link></Button>
-          </div>
-        </nav>
-      ) : null}
-    </header>
-  );
-}
 
 function Footer() {
   const currentYear = new Date().getUTCFullYear();
@@ -100,7 +40,7 @@ function Footer() {
     <footer className="border-t border-border bg-card">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_0.9fr_1fr] lg:px-8">
         <div>
-          <Logo />
+          <SiteBrand />
           <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">HurryCV is a professional CV builder that helps job seekers create clear, confident, ready-to-send applications—without starting from a blank page.</p>
           <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-hover"><HeartHandshake size={17} /> Technical Himanshu</a>
         </div>
@@ -122,7 +62,7 @@ function FooterExternalGroup({ title, links }: { title: string; links: { label: 
 }
 
 export function PublicLayout({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen bg-background text-foreground"><Header /><main>{children}</main><Footer /></div>;
+  return <div className="min-h-screen bg-background text-foreground"><AppHeader variant="public" /><main>{children}</main><Footer /></div>;
 }
 
 export function SectionHeading({ eyebrow, title, copy, centered = false }: { eyebrow: string; title: string; copy?: string; centered?: boolean }) {
