@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import hurrycvLogo from "@/assets/hurrycv-logo-transparent.png.asset.json";
 
 type HeaderVariant = "public" | "workspace";
 
@@ -23,9 +24,7 @@ const workspaceLinks = [
 export function SiteBrand() {
   return (
     <div className="inline-flex items-center gap-3">
-      <span className="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground shadow-brand">
-        <FileCheck2 size={19} strokeWidth={2.5} />
-      </span>
+      <Link to="/" className="grid h-10 w-11 place-items-center" aria-label="HurryCV home"><img src={hurrycvLogo.url} alt="" className="h-full w-full object-contain" /></Link>
       <span className="grid leading-none">
         <Link to="/" className="text-lg font-extrabold tracking-normal text-foreground" aria-label="HurryCV home">HurryCV</Link>
         <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-1 text-[0.7rem] font-semibold text-muted-foreground hover:text-primary">by Technical Himanshu</a>

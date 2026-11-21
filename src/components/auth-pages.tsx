@@ -1,17 +1,18 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Eye, EyeOff, FileCheck2, LockKeyhole, UserRound } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SiteBrand } from "@/components/app-header";
 import { canUseExistingRecoverySession, getResetLinkState, validateSignUp, type ResetLinkState } from "@/lib/auth-data";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 
 function AuthBrand() {
-  return <Link to="/" className="inline-flex items-center gap-3" aria-label="HurryCV home"><span className="grid h-10 w-10 place-items-center rounded-md bg-primary text-primary-foreground shadow-brand"><FileCheck2 size={20} /></span><span><span className="block text-lg font-extrabold leading-none text-foreground">HurryCV</span><span className="mt-1 block text-xs font-semibold text-muted-foreground">by Technical Himanshu</span></span></Link>;
+  return <SiteBrand />;
 }
 
 function GoogleMark() {
