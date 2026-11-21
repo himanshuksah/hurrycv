@@ -1,8 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isDeletionConfirmed } from "@/lib/account-data";
+import { normalizeProfileInput } from "@/lib/profile-data";
 
 const requestId = (value: unknown) => typeof value === "string" ? value.trim().slice(0, 80) : "";
+
+export const getProfile = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { data, error } = await context.supabase.from("profiles").select("display_name, locale, updated_at").eq("id", context.userId).maybeSingle();
+  if (error) throw new Error("Your profile could not be loaded.");
+  return data;
+});
+
+export const saveProfile = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { displayName: unknown; locale: unknown }) => normalizeProfileInput(input)).handler(async ({ data, context }) => {
+  const { data: profile, error } = await context.supabase.from("profiles").upsert({ id: context.userId, display_name: data.displayName || null, locale: data.locale }, { onConflict: "id" }).select("display_name, locale, updated_at").single();
+  if (error) throw new Error("Your profile could not be saved.");
+  return profile;
+});
 
 export const exportAccountData = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const [profile, cvs, suggestions] = await Promise.all([
