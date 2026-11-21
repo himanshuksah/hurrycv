@@ -31,6 +31,7 @@
 
 @theme inline {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-google: "Google Sans", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -72,6 +73,10 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-primary-hover: var(--primary-hover);
+  --color-google-button: var(--google-button);
+  --color-google-button-border: var(--google-button-border);
+  --color-google-button-foreground: var(--google-button-foreground);
+  --color-google-button-hover: var(--google-button-hover);
   --color-template-cyan: var(--template-cyan);
   --color-template-green: var(--template-green);
   --color-template-navy: var(--template-navy);
@@ -90,6 +95,10 @@
   --popover-foreground: oklch(0.21 0.028 262);
   --primary: oklch(0.51 0.2 260);
   --primary-hover: oklch(0.45 0.19 260);
+  --google-button: oklch(1 0 0);
+  --google-button-border: oklch(0.56 0.004 95);
+  --google-button-foreground: oklch(0.238 0 0);
+  --google-button-hover: oklch(0.982 0.006 260);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.97 0.009 250);
   --secondary-foreground: oklch(0.21 0.028 262);

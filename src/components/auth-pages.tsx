@@ -1,12 +1,12 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
-import { ArrowLeft, FileCheck2, LockKeyhole } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, FileCheck2, LockKeyhole, UserRound } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { validateSignUp } from "@/lib/auth-data";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -21,8 +21,12 @@ function GoogleMark() {
 export function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<"sign-in" | "sign-up" | "recovery">("sign-in");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -35,8 +39,19 @@ export function AuthPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
-    if (!email.trim()) { toast.error("Enter your email address."); return; }
-    if (mode !== "recovery" && password.length < 8) { toast.error("Use at least 8 characters for your password."); return; }
+    if (mode === "sign-up") {
+      const validation = validateSignUp({ name, email, password, confirmPassword });
+      if (!validation.success) {
+        toast.error(validation.error.issues[0]?.message ?? "Please check your details.");
+        return;
+      }
+    } else if (!email.trim()) {
+      toast.error("Enter your email address.");
+      return;
+    } else if (mode !== "recovery" && password.length < 8) {
+      toast.error("Use at least 8 characters for your password.");
+      return;
+    }
     setBusy(true);
     try {
       if (mode === "recovery") {
@@ -46,7 +61,11 @@ export function AuthPage() {
         return;
       }
       if (mode === "sign-up") {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { emailRedirectTo: window.location.origin, data: { display_name: name.trim() } },
+        });
         if (error) throw error;
         if (!data.session) { setMessage("Check your email to confirm your account, then return to sign in."); return; }
       } else {
@@ -61,16 +80,16 @@ export function AuthPage() {
     }
   }
 
-  async function socialSignIn(provider: "google" | "lovable") {
+  async function socialSignIn() {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (result.error) { toast.error(result.error.message); setBusy(false); return; }
     if (!result.redirected) await navigate({ to: "/dashboard" });
   }
 
   const title = mode === "sign-up" ? "Create your account" : mode === "recovery" ? "Reset your password" : "Welcome back";
   const subtitle = mode === "sign-up" ? "Start shaping your next opportunity." : mode === "recovery" ? "We’ll help you get back to your CVs." : "Pick up where your career story left off.";
-  return <main className="min-h-screen bg-secondary px-5 py-8 sm:py-12"><div className="mx-auto max-w-md"><AuthBrand /><section className="mt-10 rounded-md border border-border bg-card p-6 shadow-card sm:p-8"><Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> Back to HurryCV</Link><h1 className="mt-7 text-3xl font-extrabold tracking-normal">{title}</h1><p className="mt-3 leading-7 text-muted-foreground">{subtitle}</p>{message ? <p className="mt-5 rounded-md border border-primary/20 bg-accent p-3 text-sm leading-6 text-foreground">{message}</p> : null}<form className="mt-7 grid gap-4" onSubmit={submit}><div className="grid gap-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required /></div>{mode !== "recovery" ? <div className="grid gap-2"><Label htmlFor="password">Password</Label><Input id="password" type="password" autoComplete={mode === "sign-up" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" required /></div> : null}<Button type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "sign-up" ? "Create account" : mode === "recovery" ? "Send reset link" : "Sign in"}</Button></form>{mode !== "recovery" ? <><div className="my-6 flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">or</div><div className="grid gap-3"><Button type="button" variant="outline" disabled={busy} onClick={() => void socialSignIn("google")}><GoogleMark />Continue with Google</Button><Button type="button" variant="outline" disabled={busy} onClick={() => void socialSignIn("lovable")}><LovableMark />Continue with Lovable</Button></div></> : null}<div className="mt-7 flex flex-wrap items-center justify-center gap-1 text-center text-sm text-muted-foreground">{mode === "sign-in" ? <><Button type="button" size="sm" variant="text" onClick={() => setMode("recovery")}>Forgot your password?</Button><span>·</span><Button type="button" size="sm" variant="text" onClick={() => setMode("sign-up")}>Create an account</Button></> : <Button type="button" size="sm" variant="text" onClick={() => setMode("sign-in")}>Back to sign in</Button>}</div></section><p className="mx-auto mt-5 max-w-sm text-center text-xs leading-5 text-muted-foreground">By continuing, you agree to the <Link to="/terms" className="text-primary hover:underline">Terms</Link> and <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>.</p></div></main>;
+  return <main className="min-h-screen bg-secondary px-5 py-8 sm:py-12"><div className="mx-auto max-w-md"><AuthBrand /><section className="mt-10 rounded-md border border-border bg-card p-6 shadow-card sm:p-8"><Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> Back to HurryCV</Link><div className="mt-7 flex h-11 rounded-md border border-border bg-secondary p-1"><Button type="button" size="sm" variant={mode === "sign-in" ? "secondary" : "text"} className="flex-1" onClick={() => { setMode("sign-in"); setMessage(null); }}>Sign in</Button><Button type="button" size="sm" variant={mode === "sign-up" ? "secondary" : "text"} className="flex-1" onClick={() => { setMode("sign-up"); setMessage(null); }}>Create account</Button></div><h1 className="mt-7 text-3xl font-extrabold tracking-normal">{title}</h1><p className="mt-3 leading-7 text-muted-foreground">{subtitle}</p>{message ? <p className="mt-5 rounded-md border border-primary/20 bg-accent p-3 text-sm leading-6 text-foreground">{message}</p> : null}<form className="mt-7 grid gap-4" onSubmit={submit}>{mode === "sign-up" ? <div className="grid gap-2"><Label htmlFor="name">Name</Label><div className="relative"><UserRound aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={17} /><Input id="name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="pl-10" placeholder="Your full name" required /></div></div> : null}<div className="grid gap-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required /></div>{mode !== "recovery" ? <div className="grid gap-2"><Label htmlFor="password">Password</Label><div className="relative"><Input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "sign-up" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} className="pr-11" placeholder="At least 8 characters" required /><Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 h-9 min-h-9 w-10" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</Button></div></div> : null}{mode === "sign-up" ? <div className="grid gap-2"><Label htmlFor="confirm-password">Confirm password</Label><div className="relative"><Input id="confirm-password" type={showConfirmation ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="pr-11" placeholder="Re-enter your password" required /><Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 h-9 min-h-9 w-10" aria-label={showConfirmation ? "Hide password confirmation" : "Show password confirmation"} onClick={() => setShowConfirmation((value) => !value)}>{showConfirmation ? <EyeOff size={17} /> : <Eye size={17} />}</Button></div></div> : null}<Button type="submit" disabled={busy}>{busy ? "Please wait…" : mode === "sign-up" ? "Create account" : mode === "recovery" ? "Send reset link" : "Sign in"}</Button></form>{mode !== "recovery" ? <><div className="my-6 flex items-center gap-3 text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">or</div><Button type="button" variant="outline" disabled={busy} className="w-full border-google-button-border bg-google-button font-google font-medium text-google-button-foreground hover:bg-google-button-hover" onClick={() => void socialSignIn()}><GoogleMark />Continue with Google</Button></> : null}<div className="mt-7 flex flex-wrap items-center justify-center gap-1 text-center text-sm text-muted-foreground">{mode === "sign-in" ? <><Button type="button" size="sm" variant="text" onClick={() => setMode("recovery")}>Forgot your password?</Button><span>·</span><Button type="button" size="sm" variant="text" onClick={() => setMode("sign-up")}>Create an account</Button></> : <Button type="button" size="sm" variant="text" onClick={() => { setMode("sign-in"); setMessage(null); }}>Back to sign in</Button>}</div></section><p className="mx-auto mt-5 max-w-sm text-center text-xs leading-5 text-muted-foreground">By continuing, you agree to the <Link to="/terms" className="text-primary hover:underline">Terms</Link> and <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>.</p></div></main>;
 }
 
 export function ResetPasswordPage() {

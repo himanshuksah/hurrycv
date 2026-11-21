@@ -1,14 +1,22 @@
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
+  BriefcaseBusiness,
   Check,
   ChevronDown,
+  CircleHelp,
+  FilePlus2,
   FileCheck2,
   FileText,
+  HeartHandshake,
+  Info,
   Layers3,
   Menu,
+  MessageCircleMore,
   ShieldCheck,
+  Scale,
   Sparkles,
+  UsersRound,
   X,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -79,26 +87,24 @@ function Header() {
 
 function Footer() {
   return (
-    <footer className="border-t border-border bg-secondary">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 lg:grid-cols-[1.2fr_2fr] lg:px-8">
+    <footer className="border-t border-border bg-card">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-2 lg:grid-cols-[1.25fr_0.85fr_0.9fr_1fr] lg:px-8">
         <div>
           <Logo />
-          <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">Create a professional CV that puts your experience in focus.</p>
-          <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-6 inline-flex text-sm font-semibold text-foreground hover:text-primary">By Technical Himanshu</a>
+          <p className="mt-5 max-w-sm text-sm leading-7 text-muted-foreground">A professional CV builder that helps job seekers create clear, confident, ready-to-send applications.</p>
+          <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-primary hover:text-primary-hover"><HeartHandshake size={17} /> Technical Himanshu</a>
         </div>
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
-          <FooterGroup title="Explore" links={[{ to: "/templates", label: "Templates" }, { to: "/features", label: "Features" }, { to: "/how-it-works", label: "How it works" }]} />
-          <FooterGroup title="Company" links={[{ to: "/about", label: "About" }, { to: "/contact", label: "Contact" }, { to: "/faq", label: "FAQ" }]} />
-          <FooterGroup title="Legal" links={[{ to: "/privacy", label: "Privacy" }, { to: "/terms", label: "Terms" }]} />
-        </div>
+        <FooterGroup title="Quick links" links={[{ to: "/templates", label: "Create a CV", icon: FilePlus2 }, { to: "/templates", label: "Browse templates", icon: BriefcaseBusiness }, { to: "/features", label: "CV features", icon: UsersRound }, { to: "/how-it-works", label: "How it works", icon: CircleHelp }]} />
+        <FooterGroup title="HurryCV" links={[{ to: "/about", label: "About us", icon: Info }, { to: "/contact", label: "Contact us", icon: MessageCircleMore }, { to: "/privacy", label: "Privacy policy", icon: ShieldCheck }, { to: "/terms", label: "Terms & conditions", icon: Scale }, { to: "/faq", label: "Frequently asked questions", icon: CircleHelp }]} />
+        <div><h2 className="text-base font-extrabold text-foreground">From Technical Himanshu</h2><div className="mt-4 grid gap-3 text-sm leading-6 text-muted-foreground"><a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:text-primary-hover">Visit Technical Himanshu</a><p>More useful products and tools will be added here as their links become available.</p></div></div>
       </div>
-      <div className="border-t border-border px-5 py-5 text-center text-xs text-muted-foreground">© 2026 HurryCV. Create your CV. Get hired faster.</div>
+      <div className="border-t border-border bg-secondary px-5 py-5 text-center text-sm text-muted-foreground"><span className="font-semibold text-primary">HurryCV</span> © 2026 All rights reserved. Created by <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">Technical Himanshu</a>.</div>
     </footer>
   );
 }
 
-function FooterGroup({ title, links }: { title: string; links: { to: "/templates" | "/features" | "/how-it-works" | "/about" | "/contact" | "/faq" | "/privacy" | "/terms"; label: string }[] }) {
-  return <div><h2 className="text-sm font-bold text-foreground">{title}</h2><div className="mt-3 grid gap-2">{links.map((link) => <Link key={link.to} to={link.to} className="text-sm text-muted-foreground hover:text-primary">{link.label}</Link>)}</div></div>;
+function FooterGroup({ title, links }: { title: string; links: { to: "/templates" | "/features" | "/how-it-works" | "/about" | "/contact" | "/faq" | "/privacy" | "/terms"; label: string; icon: typeof FileCheck2 }[] }) {
+  return <div><h2 className="text-base font-extrabold text-foreground">{title}</h2><div className="mt-4 grid gap-3">{links.map((link) => { const Icon = link.icon; return <Link key={link.label} to={link.to} className="flex items-center gap-3 text-sm text-muted-foreground transition hover:text-primary"><Icon size={17} strokeWidth={1.9} />{link.label}</Link>; })}</div></div>;
 }
 
 export function PublicLayout({ children }: { children: ReactNode }) {

@@ -37,3 +37,4 @@ use the editor.
 - Keep account exports and deletion-request transitions inside authenticated server functions; browser code only downloads its returned owner-scoped data and ends the local session.
 - Keep account profile changes owner-scoped through authenticated server functions; session revocation uses the managed authentication client so session tokens never enter application data.
 - Keep expanded CV sections inside the browser-safe CV document contract, while archive, duplication, restoration, and permanent removal remain owner-scoped server functions.
+- Keep authentication form validation in a browser-safe domain module so the public account experience remains portable to the planned PHP/MySQL backend.
