@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { validateSignUp } from "@/lib/auth-data";
+import { getResetLinkState, validateSignUp } from "@/lib/auth-data";
 
 describe("sign-up validation", () => {
   it("accepts a named account with matching password confirmation", () => {
@@ -23,5 +23,15 @@ describe("sign-up validation", () => {
     });
 
     expect(result.success).toBe(false);
+  });
+});
+
+describe("password-reset links", () => {
+  it("identifies an expired recovery link", () => {
+    expect(getResetLinkState("#error=access_denied&error_code=otp_expired&type=recovery")).toBe("expired");
+  });
+
+  it("accepts an active recovery link", () => {
+    expect(getResetLinkState("#access_token=token&type=recovery")).toBe("ready");
   });
 });

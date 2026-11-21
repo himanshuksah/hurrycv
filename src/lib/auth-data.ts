@@ -15,3 +15,12 @@ export type SignUpInput = z.infer<typeof signUpSchema>;
 export function validateSignUp(input: SignUpInput) {
   return signUpSchema.safeParse(input);
 }
+
+export type ResetLinkState = "ready" | "expired" | "invalid";
+
+export function getResetLinkState(hash: string): ResetLinkState {
+  const params = new URLSearchParams(hash.replace(/^#/, ""));
+  if (params.get("error_code") === "otp_expired") return "expired";
+  if (params.get("type") === "recovery") return "ready";
+  return "invalid";
+}
