@@ -214,3 +214,17 @@
 .template-layout-split .template-name, .template-layout-split .template-role, .template-layout-split .template-contact { margin-left: 18%; }
 .template-layout-classic .template-topline { margin-left: auto; margin-right: auto; }
 .template-layout-classic .template-name, .template-layout-classic .template-role, .template-layout-classic .template-contact { text-align: center; }
+
+.cv-print-portal { display: none; }
+.cv-print-preview { width: min(100%, 210mm); margin-inline: auto; }
+.cv-print-preview.cv-page-a4 { min-height: 297mm; }
+.cv-print-preview.cv-page-letter { min-height: 279.4mm; }
+
+@media print {
+  body > *:not(.cv-print-portal) { display: none !important; }
+  .cv-print-portal { display: block !important; width: 100%; }
+  .cv-print-portal .cv-print-surface { width: 100%; }
+  .cv-print-portal .cv-document { width: 100% !important; min-height: 0 !important; border-color: var(--color-border) !important; box-shadow: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .cv-document header { break-inside: avoid-page; page-break-inside: avoid; }
+  .cv-document-section > h2 { break-after: avoid-page; page-break-after: avoid; }
+}

@@ -8,7 +8,7 @@
 - [x] Phase 2 — identity, authorization, session security, export/deletion, profile controls
 - [x] Phase 3 — CV data and dashboard
 - [x] Phase 4 — builder and templates
-- [ ] Phase 5 — PDF quality
+- [x] Phase 5 — PDF quality
 - [ ] Phase 6 — resume import
 - [ ] Phase 7 — administration
 - [ ] Phase 8 — production hardening and Hostinger handoff
