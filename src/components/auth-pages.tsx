@@ -1,8 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
-import { ArrowLeft, CheckCircle2, FileCheck2, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowLeft, FileCheck2, LockKeyhole } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -85,14 +84,3 @@ export function ResetPasswordPage() {
 
   return <main className="min-h-screen bg-secondary px-5 py-8 sm:py-12"><div className="mx-auto max-w-md"><AuthBrand /><section className="mt-10 rounded-md border border-border bg-card p-6 shadow-card sm:p-8"><LockKeyhole className="text-primary" size={28} /><h1 className="mt-5 text-3xl font-extrabold">Choose a new password</h1>{validRecovery ? <form className="mt-6 grid gap-4" onSubmit={submit}><div className="grid gap-2"><Label htmlFor="new-password">New password</Label><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></div><Button type="submit" disabled={busy}>{busy ? "Updating…" : "Update password"}</Button></form> : <p className="mt-4 leading-7 text-muted-foreground">Open the password-reset link from your email to choose a new password.</p>}</section></div></main>;
 }
-
-export function DashboardPage() {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [email, setEmail] = useState("");
-  useEffect(() => { void supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? "")); }, []);
-  async function signOut() { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); await navigate({ to: "/auth", replace: true }); }
-  return <main className="min-h-screen bg-secondary"><header className="border-b border-border bg-background"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><AuthBrand /><Button variant="secondary" onClick={() => void signOut()}>Sign out</Button></div></header><section className="mx-auto max-w-6xl px-5 py-14"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Your workspace</p><h1 className="mt-3 text-4xl font-extrabold tracking-normal">Welcome to HurryCV.</h1><p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">{email ? `You’re signed in as ${email}.` : "Your account is secure and ready."} Your CV dashboard arrives in the next product phase.</p><div className="mt-10 grid gap-5 md:grid-cols-3"><DashboardNote icon={<CheckCircle2 />} title="Account ready" copy="Your profile is created automatically when you register." /><DashboardNote icon={<ShieldCheck />} title="Protected access" copy="Your account information is scoped to your secure session." /><DashboardNote icon={<Mail />} title="Email verification" copy="Confirm your email to activate a new account." /></div></section></main>;
-}
-
-function DashboardNote({ icon, title, copy }: { icon: ReactNode; title: string; copy: string }) { return <div className="rounded-md border border-border bg-card p-5"><div className="text-primary">{icon}</div><h2 className="mt-4 font-bold">{title}</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">{copy}</p></div>; }

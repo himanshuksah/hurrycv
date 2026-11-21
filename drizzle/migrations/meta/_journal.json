@@ -8,6 +8,13 @@
       "when": 1795257855724,
       "tag": "0000_create_hurrycv_identity_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795258507599,
+      "tag": "0001_create_private_cvs_and_ai_suggestions",
+      "breakpoints": true
     }
   ]
 }

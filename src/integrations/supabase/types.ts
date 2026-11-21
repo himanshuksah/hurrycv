@@ -14,6 +14,77 @@ export type Database = {
   }
   public: {
     Tables: {
+      cv_ai_suggestions: {
+        Row: {
+          created_at: string
+          cv_id: string
+          id: string
+          job_description: string
+          owner_id: string
+          suggestions: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          cv_id: string
+          id?: string
+          job_description: string
+          owner_id: string
+          suggestions: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          cv_id?: string
+          id?: string
+          job_description?: string
+          owner_id?: string
+          suggestions?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cv_ai_suggestions_cv_id_fkey"
+            columns: ["cv_id"]
+            isOneToOne: false
+            referencedRelation: "cvs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cvs: {
+        Row: {
+          completion: number
+          created_at: string
+          document: Json
+          id: string
+          owner_id: string
+          selected_template: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          completion?: number
+          created_at?: string
+          document?: Json
+          id?: string
+          owner_id: string
+          selected_template?: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          completion?: number
+          created_at?: string
+          document?: Json
+          id?: string
+          owner_id?: string
+          selected_template?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_path: string | null

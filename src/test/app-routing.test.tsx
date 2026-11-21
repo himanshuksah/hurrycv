@@ -24,6 +24,8 @@ describe("App routing", () => {
       "/auth",
       "/reset-password",
       "/dashboard",
+      "/cvs/new",
+      "/cvs/example-cv/edit",
       "/sitemap.xml",
     ].forEach((path) => {
       const matches = router.matchRoutes(path);
