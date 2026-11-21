@@ -154,6 +154,62 @@ export type Database = {
         }
         Relationships: []
       }
+      resume_imports: {
+        Row: {
+          created_at: string
+          cv_id: string
+          file_name: string
+          file_path: string
+          file_size: number
+          file_type: string
+          id: string
+          owner_id: string
+          parsed_document: Json | null
+          safe_error: string | null
+          section_confidence: Json | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          cv_id: string
+          file_name: string
+          file_path: string
+          file_size: number
+          file_type: string
+          id?: string
+          owner_id: string
+          parsed_document?: Json | null
+          safe_error?: string | null
+          section_confidence?: Json | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          cv_id?: string
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          file_type?: string
+          id?: string
+          owner_id?: string
+          parsed_document?: Json | null
+          safe_error?: string | null
+          section_confidence?: Json | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_imports_cv_id_fkey"
+            columns: ["cv_id"]
+            isOneToOne: false
+            referencedRelation: "cvs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
