@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getResetLinkState, validateSignUp } from "@/lib/auth-data";
+import { canUseExistingRecoverySession, getResetLinkState, validateSignUp } from "@/lib/auth-data";
 
 describe("sign-up validation", () => {
   it("accepts a named account with matching password confirmation", () => {
@@ -33,5 +33,13 @@ describe("password-reset links", () => {
 
   it("accepts an active recovery link", () => {
     expect(getResetLinkState("#access_token=token&type=recovery")).toBe("ready");
+  });
+
+  it("keeps a recovery form available when the opened link has already established a session", () => {
+    expect(canUseExistingRecoverySession("expired", true, true)).toBe(true);
+  });
+
+  it("does not treat an expired link as usable without a recorded recovery session", () => {
+    expect(canUseExistingRecoverySession("expired", true, false)).toBe(false);
   });
 });

@@ -24,3 +24,11 @@ export function getResetLinkState(hash: string): ResetLinkState {
   if (params.get("type") === "recovery") return "ready";
   return "invalid";
 }
+
+export function canUseExistingRecoverySession(
+  linkState: ResetLinkState,
+  hasSession: boolean,
+  hasRecoveryMarker: boolean,
+): boolean {
+  return hasSession && (linkState === "ready" || hasRecoveryMarker);
+}

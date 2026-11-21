@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getResetLinkState, validateSignUp, type ResetLinkState } from "@/lib/auth-data";
+import { canUseExistingRecoverySession, getResetLinkState, validateSignUp, type ResetLinkState } from "@/lib/auth-data";
 import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -93,22 +93,33 @@ export function AuthPage() {
 }
 
 export function ResetPasswordPage() {
+  const recoveryMarkerKey = "hurrycv-password-recovery";
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [resetLinkState, setResetLinkState] = useState<ResetLinkState>("invalid");
 
   useEffect(() => {
-    setResetLinkState(getResetLinkState(window.location.hash));
+    const linkState = getResetLinkState(window.location.hash);
+    setResetLinkState(linkState);
+    void supabase.auth.getSession().then(({ data }) => {
+      const hasRecoveryMarker = window.sessionStorage.getItem(recoveryMarkerKey) === "true";
+      if (canUseExistingRecoverySession(linkState, Boolean(data.session), hasRecoveryMarker)) {
+        setResetLinkState("ready");
+      }
+    });
     const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setResetLinkState("ready");
+      if (event === "PASSWORD_RECOVERY") {
+        window.sessionStorage.setItem(recoveryMarkerKey, "true");
+        setResetLinkState("ready");
+      }
     });
     return () => data.subscription.unsubscribe();
   }, []);
-  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (password.length < 8) { toast.error("Use at least 8 characters for your new password."); return; } setBusy(true); const { error } = await supabase.auth.updateUser({ password }); setBusy(false); if (error) { toast.error(error.message); return; } toast.success("Your password has been updated."); await navigate({ to: "/dashboard" }); }
+  async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (password.length < 8) { toast.error("Use at least 8 characters for your new password."); return; } setBusy(true); const { error } = await supabase.auth.updateUser({ password }); setBusy(false); if (error) { toast.error(error.message); return; } window.sessionStorage.removeItem(recoveryMarkerKey); toast.success("Your password has been updated."); await navigate({ to: "/dashboard" }); }
 
   const message = resetLinkState === "expired"
-    ? "This password-reset link has expired or has already been used. Request a new link and open the most recent email."
+    ? "This password-reset link has expired or has already been used. If this tab was opened from the latest link, return to it and choose your new password. Otherwise, request a new link."
     : "Open the password-reset link from your email to choose a new password.";
 
   return <main className="min-h-screen bg-secondary px-5 py-8 sm:py-12"><div className="mx-auto max-w-md"><AuthBrand /><section className="mt-10 rounded-md border border-border bg-card p-6 shadow-card sm:p-8"><LockKeyhole className="text-primary" size={28} /><h1 className="mt-5 text-3xl font-extrabold">Choose a new password</h1>{resetLinkState === "ready" ? <form className="mt-6 grid gap-4" onSubmit={submit}><div className="grid gap-2"><Label htmlFor="new-password">New password</Label><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></div><Button type="submit" disabled={busy}>{busy ? "Updating…" : "Update password"}</Button></form> : <div className="mt-4 grid gap-5"><p className="leading-7 text-muted-foreground">{message}</p>{resetLinkState === "expired" ? <Button asChild><Link to="/auth">Request a new reset link</Link></Button> : null}</div>}</section></div></main>;
