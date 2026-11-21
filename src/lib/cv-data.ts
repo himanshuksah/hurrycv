@@ -26,6 +26,21 @@ export type Publication = { id: string; title: string; publisher: string; year: 
 export type Reference = { id: string; name: string; role: string; company: string; contact: string };
 export type CustomSection = { id: string; title: string; entries: string[] };
 
+export const cvSectionKeys = ["personal", "summary", "experience", "education", "skills", "projects", "certifications", "languages", "awards", "volunteering", "publications", "references", "interests", "customSections"] as const;
+export type CVSectionKey = typeof cvSectionKeys[number];
+export type CVDesign = {
+  accent: "blue" | "cyan" | "green" | "navy" | "slate";
+  font: "sans" | "serif";
+  density: "comfortable" | "compact";
+  headerAlignment: "left" | "center";
+  pageSize: "a4" | "letter";
+  sectionOrder: CVSectionKey[];
+  hiddenSections: CVSectionKey[];
+};
+
+const isSectionKey = (value: unknown): value is CVSectionKey => typeof value === "string" && cvSectionKeys.includes(value as CVSectionKey);
+const defaultDesign = (): CVDesign => ({ accent: "blue", font: "sans", density: "comfortable", headerAlignment: "left", pageSize: "a4", sectionOrder: [...cvSectionKeys], hiddenSections: [] });
+
 export type CVDocument = {
   personal: PersonalDetails;
   summary: string;
@@ -41,6 +56,7 @@ export type CVDocument = {
   references: Reference[];
   interests: string[];
   customSections: CustomSection[];
+  design: CVDesign;
 };
 
 export type CVSuggestion = { id: string; section: string; title: string; suggestion: string; replacement: string; status: "new" | "applied" | "dismissed" };
@@ -61,6 +77,7 @@ export const blankDocument = (): CVDocument => ({
   references: [],
   interests: [],
   customSections: [],
+  design: defaultDesign(),
 });
 
 const text = (value: unknown, maximum = 2000) => typeof value === "string" ? value.slice(0, maximum) : "";
@@ -71,6 +88,10 @@ const id = (value: unknown, fallback: string) => text(value, 80) || fallback;
 export function readDocument(value: unknown): CVDocument {
   const source = object(value);
   const personal = object(source["personal"]);
+  const design = object(source["design"]);
+  const sectionOrder = array(design["sectionOrder"]).filter(isSectionKey).filter((section, index, values) => values.indexOf(section) === index);
+  const completedOrder = [...sectionOrder, ...cvSectionKeys.filter((section) => !sectionOrder.includes(section))];
+  const hiddenSections = array(design["hiddenSections"]).filter(isSectionKey).filter((section, index, values) => values.indexOf(section) === index);
   return {
     personal: { fullName: text(personal["fullName"], 160), headline: text(personal["headline"], 180), email: text(personal["email"], 200), phone: text(personal["phone"], 80), location: text(personal["location"], 160), portfolio: text(personal["portfolio"], 300), linkedIn: text(personal["linkedIn"], 300), website: text(personal["website"], 300), dateOfBirth: text(personal["dateOfBirth"], 50), nationality: text(personal["nationality"], 100), workAuthorization: text(personal["workAuthorization"], 160), photoPath: text(personal["photoPath"], 500) },
     summary: text(source["summary"], 4000),
@@ -86,6 +107,15 @@ export function readDocument(value: unknown): CVDocument {
     references: array(source["references"]).map((entry, index) => { const item = object(entry); return { id: id(item["id"], `reference-${index}`), name: text(item["name"], 160), role: text(item["role"], 160), company: text(item["company"], 160), contact: text(item["contact"], 200) }; }),
     interests: array(source["interests"]).map((entry) => text(entry, 80)).filter(Boolean),
     customSections: array(source["customSections"]).map((entry, index) => { const item = object(entry); return { id: id(item["id"], `custom-${index}`), title: text(item["title"], 120), entries: array(item["entries"]).map((item) => text(item, 1200)).filter(Boolean).slice(0, 20) }; }),
+    design: {
+      accent: ["blue", "cyan", "green", "navy", "slate"].includes(text(design["accent"], 20)) ? text(design["accent"], 20) as CVDesign["accent"] : "blue",
+      font: text(design["font"], 20) === "serif" ? "serif" : "sans",
+      density: text(design["density"], 20) === "compact" ? "compact" : "comfortable",
+      headerAlignment: text(design["headerAlignment"], 20) === "center" ? "center" : "left",
+      pageSize: text(design["pageSize"], 20) === "letter" ? "letter" : "a4",
+      sectionOrder: completedOrder,
+      hiddenSections,
+    },
   };
 }
 

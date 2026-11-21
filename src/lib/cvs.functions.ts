@@ -1,11 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { asJson, blankDocument, cvCompletion, isCVDeletionConfirmed, readDocument, readSuggestions, type CVDocument, type SuggestionSet } from "@/lib/cv-data";
+import { templates } from "@/lib/template-data";
 
 const text = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
 const cvId = (value: unknown) => text(value, 80);
 const convention = (value: unknown) => ["standard", "cv", "resume", "biodata"].includes(text(value, 20)) ? text(value, 20) : "standard";
 const archiveFilter = (value: unknown) => value === "archived" ? "archived" : "active";
+const selectedTemplate = (value: unknown) => templates.some((template) => template.slug === text(value, 80)) ? text(value, 80) : "atlas";
 
 export const listCVs = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator((input: { archive?: unknown }) => ({ archive: archiveFilter(input.archive) })).handler(async ({ data, context }) => {
   let query = context.supabase.from("cvs").select("id, title, completion, target_country, resume_convention, archived_at, updated_at").order("updated_at", { ascending: false });
@@ -15,27 +17,27 @@ export const listCVs = createServerFn({ method: "GET" }).middleware([requireSupa
   return rows;
 });
 
-export const createCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { title?: unknown; targetCountry?: unknown; resumeConvention?: unknown }) => ({ title: text(input.title, 120) || "Untitled CV", targetCountry: text(input.targetCountry, 100), resumeConvention: convention(input.resumeConvention) })).handler(async ({ data, context }) => {
+export const createCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { title?: unknown; targetCountry?: unknown; resumeConvention?: unknown; selectedTemplate?: unknown }) => ({ title: text(input.title, 120) || "Untitled CV", targetCountry: text(input.targetCountry, 100), resumeConvention: convention(input.resumeConvention), selectedTemplate: selectedTemplate(input.selectedTemplate) })).handler(async ({ data, context }) => {
   const document = blankDocument();
-  const { data: saved, error } = await context.supabase.from("cvs").insert({ owner_id: context.userId, title: data.title, document: asJson(document), completion: cvCompletion(document), target_country: data.targetCountry, resume_convention: data.resumeConvention }).select("id").single();
+  const { data: saved, error } = await context.supabase.from("cvs").insert({ owner_id: context.userId, title: data.title, document: asJson(document), completion: cvCompletion(document), target_country: data.targetCountry, resume_convention: data.resumeConvention, selected_template: data.selectedTemplate }).select("id").single();
   if (error) throw new Error("Your new CV could not be created.");
   return saved;
 });
 
 export const getCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: cvId(input.id) })).handler(async ({ data, context }) => {
   if (!data.id) throw new Error("This CV is unavailable.");
-  const { data: saved, error } = await context.supabase.from("cvs").select("id, title, document, completion, target_country, resume_convention, updated_at").eq("id", data.id).is("archived_at", null).maybeSingle();
+  const { data: saved, error } = await context.supabase.from("cvs").select("id, title, document, completion, selected_template, target_country, resume_convention, updated_at").eq("id", data.id).is("archived_at", null).maybeSingle();
   if (error || !saved) throw new Error("This CV is unavailable.");
   return { ...saved, document: readDocument(saved.document) };
 });
 
-export const saveCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown; title: unknown; document: unknown; targetCountry?: unknown; resumeConvention?: unknown }) => {
+export const saveCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown; title: unknown; document: unknown; targetCountry?: unknown; resumeConvention?: unknown; selectedTemplate?: unknown }) => {
   const document = readDocument(input.document);
-  return { id: cvId(input.id), title: text(input.title, 120) || "Untitled CV", document, targetCountry: text(input.targetCountry, 100), resumeConvention: convention(input.resumeConvention) };
+  return { id: cvId(input.id), title: text(input.title, 120) || "Untitled CV", document, targetCountry: text(input.targetCountry, 100), resumeConvention: convention(input.resumeConvention), selectedTemplate: selectedTemplate(input.selectedTemplate) };
 }).handler(async ({ data, context }) => {
   if (!data.id) throw new Error("This CV is unavailable.");
   const completion = cvCompletion(data.document);
-  const { data: saved, error } = await context.supabase.from("cvs").update({ title: data.title, document: asJson(data.document), completion, target_country: data.targetCountry, resume_convention: data.resumeConvention }).eq("id", data.id).is("archived_at", null).select("updated_at, completion, target_country, resume_convention").maybeSingle();
+  const { data: saved, error } = await context.supabase.from("cvs").update({ title: data.title, document: asJson(data.document), completion, selected_template: data.selectedTemplate, target_country: data.targetCountry, resume_convention: data.resumeConvention }).eq("id", data.id).is("archived_at", null).select("updated_at, completion, selected_template, target_country, resume_convention").maybeSingle();
   if (error || !saved) throw new Error("Your changes could not be saved.");
   return saved;
 });
@@ -96,5 +98,5 @@ export const saveSuggestions = createServerFn({ method: "POST" }).middleware([re
   return { ok: true };
 });
 
-export type CVRecord = { id: string; title: string; document: CVDocument; completion: number; target_country: string; resume_convention: string; updated_at: string };
+export type CVRecord = { id: string; title: string; document: CVDocument; completion: number; selected_template: string; target_country: string; resume_convention: string; updated_at: string };
 export type StoredSuggestions = { id: string; job_description: string; suggestions: SuggestionSet; created_at: string };
