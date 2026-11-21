@@ -32,7 +32,7 @@ import { templates, type Template } from "@/lib/template-data";
 
 export { templates, type Template } from "@/lib/template-data";
 
-function Footer() {
+export function Footer() {
   const currentYear = new Date().getUTCFullYear();
   const copyrightYears = currentYear === 2026 ? "2026" : `2026 - ${currentYear}`;
 
