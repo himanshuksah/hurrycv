@@ -1,6 +1,7 @@
 # HurryCV roadmap
 
 - [x] Phase 1 — public brand, templates, information pages, legal pages, SEO, and responsive verification
+- [x] Brand refinement — two-line HurryCV logo lockup, linked attribution, and differentiated template styling
 - [ ] Phase 2 — PHP/MySQL identity, authorization, session security, export/deletion foundations
 - [ ] Phase 3 — CV data and dashboard
 - [ ] Phase 4 — builder and templates

@@ -193,3 +193,15 @@
 .template-navy .template-label, .template-navy .template-role { color: var(--color-template-navy); }
 .template-slate .template-topline { background: var(--color-template-slate); }
 .template-slate .template-label, .template-slate .template-role { color: var(--color-template-slate); }
+.template-layout-sidebar { border-left: 1.9rem solid var(--color-primary); }
+.template-layout-sidebar.template-cyan { border-left-color: var(--color-template-cyan); }
+.template-layout-editorial .template-name { font-size: 1.8rem; font-style: italic; }
+.template-layout-editorial .template-topline { width: 100%; height: 0.2rem; }
+.template-layout-compact { padding: 2.1rem 1.35rem; }
+.template-layout-compact .template-topline { width: 2.8rem; }
+.template-layout-compact .template-name { font-size: 1.3rem; }
+.template-layout-split { background: linear-gradient(90deg, var(--color-secondary) 30%, var(--color-card) 30%); }
+.template-layout-split .template-topline { margin-left: 18%; }
+.template-layout-split .template-name, .template-layout-split .template-role, .template-layout-split .template-contact { margin-left: 18%; }
+.template-layout-classic .template-topline { margin-left: auto; margin-right: auto; }
+.template-layout-classic .template-name, .template-layout-classic .template-role, .template-layout-classic .template-contact { text-align: center; }

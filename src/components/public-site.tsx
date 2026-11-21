@@ -21,19 +21,20 @@ export type Template = {
   category: string;
   description: string;
   accent: "blue" | "cyan" | "slate" | "green" | "navy";
+  layout: "sidebar" | "editorial" | "compact" | "classic" | "split";
 };
 
 export const templates: Template[] = [
-  { slug: "atlas", name: "Atlas", category: "Professional", description: "Balanced hierarchy for focused professionals.", accent: "blue" },
-  { slug: "north", name: "North", category: "Minimal", description: "Clear and understated, built for every role.", accent: "slate" },
-  { slug: "vertex", name: "Vertex", category: "Technical", description: "Structured detail for engineering and data roles.", accent: "cyan" },
-  { slug: "margin", name: "Margin", category: "ATS-friendly", description: "Simple, scannable, and beautifully direct.", accent: "navy" },
-  { slug: "arc", name: "Arc", category: "Creative", description: "A considered layout with a confident point of view.", accent: "green" },
-  { slug: "frame", name: "Frame", category: "Executive", description: "Premium restraint for senior leadership stories.", accent: "blue" },
-  { slug: "canvas", name: "Canvas", category: "Student", description: "A strong first impression for early careers.", accent: "cyan" },
-  { slug: "column", name: "Column", category: "Modern", description: "Crisp detail with space to breathe.", accent: "slate" },
-  { slug: "outline", name: "Outline", category: "Professional", description: "Confident structure for career transitions.", accent: "navy" },
-  { slug: "signal", name: "Signal", category: "Technical", description: "An organized home for high-impact work.", accent: "green" },
+  { slug: "atlas", name: "Atlas", category: "Professional", description: "Balanced hierarchy for focused professionals.", accent: "blue", layout: "sidebar" },
+  { slug: "north", name: "North", category: "Minimal", description: "Clear and understated, built for every role.", accent: "slate", layout: "classic" },
+  { slug: "vertex", name: "Vertex", category: "Technical", description: "Structured detail for engineering and data roles.", accent: "cyan", layout: "split" },
+  { slug: "margin", name: "Margin", category: "ATS-friendly", description: "Simple, scannable, and beautifully direct.", accent: "navy", layout: "compact" },
+  { slug: "arc", name: "Arc", category: "Creative", description: "A considered layout with a confident point of view.", accent: "green", layout: "editorial" },
+  { slug: "frame", name: "Frame", category: "Executive", description: "Premium restraint for senior leadership stories.", accent: "blue", layout: "classic" },
+  { slug: "canvas", name: "Canvas", category: "Student", description: "A strong first impression for early careers.", accent: "cyan", layout: "sidebar" },
+  { slug: "column", name: "Column", category: "Modern", description: "Crisp detail with space to breathe.", accent: "slate", layout: "split" },
+  { slug: "outline", name: "Outline", category: "Professional", description: "Confident structure for career transitions.", accent: "navy", layout: "compact" },
+  { slug: "signal", name: "Signal", category: "Technical", description: "An organized home for high-impact work.", accent: "green", layout: "editorial" },
 ];
 
 const navItems = [
@@ -45,12 +46,15 @@ const navItems = [
 
 function Logo() {
   return (
-    <Link to="/" className="inline-flex items-center gap-2 text-foreground" aria-label="HurryCV home">
+    <div className="inline-flex items-center gap-3">
       <span className="grid h-9 w-9 place-items-center rounded-md bg-primary text-primary-foreground shadow-brand">
         <FileCheck2 size={19} strokeWidth={2.5} />
       </span>
-      <span className="text-lg font-extrabold tracking-normal">HurryCV</span>
-    </Link>
+      <span className="grid leading-none">
+        <Link to="/" className="text-lg font-extrabold tracking-normal text-foreground" aria-label="HurryCV home">HurryCV</Link>
+        <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-1 text-[0.7rem] font-semibold text-muted-foreground hover:text-primary">by Technical Himanshu</a>
+      </span>
+    </div>
   );
 }
 
@@ -98,7 +102,7 @@ function Footer() {
         <div>
           <Logo />
           <p className="mt-4 max-w-sm text-sm leading-6 text-muted-foreground">Create a professional CV that puts your experience in focus.</p>
-          <p className="mt-6 text-sm font-semibold text-foreground">By TechnicalHimanshu</p>
+          <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-6 inline-flex text-sm font-semibold text-foreground hover:text-primary">By Technical Himanshu</a>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           <FooterGroup title="Explore" links={[{ to: "/templates", label: "Templates" }, { to: "/features", label: "Features" }, { to: "/how-it-works", label: "How it works" }]} />
@@ -124,7 +128,7 @@ export function SectionHeading({ eyebrow, title, copy, centered = false }: { eye
 }
 
 export function ResumePreview({ template, compact = false }: { template: Template; compact?: boolean }) {
-  return <div className={`template-sheet template-${template.accent} ${compact ? "template-compact" : ""}`}>
+  return <div className={`template-sheet template-${template.accent} template-layout-${template.layout} ${compact ? "template-compact" : ""}`}>
     <div className="template-topline" />
     <div className="template-name">Avery Morgan</div>
     <div className="template-role">Product Designer</div>
