@@ -23,11 +23,11 @@ const workspaceLinks = [
 
 export function SiteBrand() {
   return (
-    <div className="inline-flex items-center gap-3">
-      <Link to="/" className="grid h-10 w-11 place-items-center" aria-label="HurryCV home"><img src={hurrycvLogo.url} alt="" className="h-full w-full object-contain" /></Link>
+    <div className="inline-flex items-center gap-4">
+      <Link to="/" className="grid h-14 w-16 shrink-0 place-items-center" aria-label="HurryCV home"><img src={hurrycvLogo.url} alt="" className="h-full w-full object-contain" /></Link>
       <span className="grid leading-none">
-        <Link to="/" className="text-lg font-extrabold tracking-normal text-foreground" aria-label="HurryCV home">HurryCV</Link>
-        <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-1 text-[0.7rem] font-semibold text-muted-foreground hover:text-primary">by Technical Himanshu</a>
+        <Link to="/" className="text-xl font-extrabold tracking-normal text-foreground" aria-label="HurryCV home">HurryCV</Link>
+        <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-1.5 text-xs font-semibold text-muted-foreground hover:text-primary">by Technical Himanshu</a>
       </span>
     </div>
   );
@@ -50,7 +50,7 @@ export function AppHeader({ variant }: { variant: HeaderVariant }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 lg:px-8">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8">
         <SiteBrand />
         <nav className="hidden items-center gap-7 md:flex" aria-label={isWorkspace ? "Workspace navigation" : "Main navigation"}>
           {links.map((item) => {
