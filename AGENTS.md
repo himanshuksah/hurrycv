@@ -38,3 +38,4 @@ use the editor.
 - Keep account profile changes owner-scoped through authenticated server functions; session revocation uses the managed authentication client so session tokens never enter application data.
 - Keep expanded CV sections inside the browser-safe CV document contract, while archive, duplication, restoration, and permanent removal remain owner-scoped server functions.
 - Keep authentication form validation in a browser-safe domain module so the public account experience remains portable to the planned PHP/MySQL backend.
+- Keep CV builder design settings and section order inside the portable CV document contract, while the selected template remains a searchable CV field.

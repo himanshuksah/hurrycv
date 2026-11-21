@@ -7,7 +7,7 @@
 - [x] Phase 2 account data — owner-only data export and confirmed deletion requests
 - [x] Phase 2 — identity, authorization, session security, export/deletion, profile controls
 - [x] Phase 3 — CV data and dashboard
-- [ ] Phase 4 — builder and templates
+- [x] Phase 4 — builder and templates
 - [ ] Phase 5 — PDF quality
 - [ ] Phase 6 — resume import
 - [ ] Phase 7 — administration
