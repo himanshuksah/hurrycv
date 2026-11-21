@@ -11,5 +11,5 @@
 - [x] Phase 5 — PDF quality
 - [x] Dashboard experience refresh — shared site navigation and streamlined user CV workspace
 - [x] Phase 6 — private resume import, confidence review, and selective CV merge
-- [ ] Phase 7 — administration
+- [x] Phase 7 — administration: administrator CV and resume import review, correction, removal, and activity history
 - [ ] Phase 8 — production hardening and Hostinger handoff

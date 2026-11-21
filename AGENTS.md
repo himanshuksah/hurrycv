@@ -43,3 +43,4 @@ use the editor.
 - Keep public and signed-in navigation in one reusable browser-safe header so HurryCV’s brand and responsive behavior stay consistent across the product.
 - Keep public footer content reusable on account pages so legal links, brand attribution, and footer details stay consistent.
 - Keep resume originals in private storage and parsing results in owner-scoped import records; merge only user-selected sections into the portable CV document contract.
+- Keep cross-account administrator actions in authenticated server functions that verify the administrator role before privileged access and write an activity log after each correction or removal.
