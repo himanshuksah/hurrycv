@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { FileCheck2, LayoutDashboard, LogOut, Menu, Plus, UserRound, X } from "lucide-react";
-import { useState } from "react";
+import { FileCheck2, LayoutDashboard, LogOut, Menu, Plus, ShieldCheck, UserRound, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,9 +35,21 @@ export function SiteBrand() {
 
 export function AppHeader({ variant }: { variant: HeaderVariant }) {
   const [open, setOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isWorkspace = variant === "workspace";
+
+  useEffect(() => {
+    if (!isWorkspace) return;
+    let active = true;
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: hasAdminRole } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
+      if (active) setIsAdmin(hasAdminRole === true);
+    });
+    return () => { active = false; };
+  }, [isWorkspace]);
 
   async function signOut() {
     await queryClient.cancelQueries();
@@ -61,6 +73,7 @@ export function AppHeader({ variant }: { variant: HeaderVariant }) {
               </Link>
             );
           })}
+          {isWorkspace && isAdmin ? <Link to="/admin" activeProps={{ className: "text-primary" }} inactiveProps={{ className: "text-muted-foreground" }} className="inline-flex items-center gap-2 text-sm font-medium transition hover:text-foreground"><ShieldCheck size={16} />Admin</Link> : null}
         </nav>
         <div className="hidden items-center gap-2 md:flex">
           {isWorkspace ? <><Button asChild variant="text" size="sm"><Link to="/settings"><UserRound size={16} />Account</Link></Button><Button variant="secondary" size="sm" onClick={() => void signOut()}><LogOut size={16} />Sign out</Button><Button asChild size="sm"><Link to="/cvs/new"><Plus size={16} />Create CV</Link></Button></> : <><Button asChild variant="text"><Link to="/auth">Sign in</Link></Button><Button asChild><Link to="/templates">Create my CV <Plus size={16} /></Link></Button></>}
@@ -76,7 +89,7 @@ export function AppHeader({ variant }: { variant: HeaderVariant }) {
               const Icon = "icon" in item ? item.icon : undefined;
               return <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">{Icon ? <Icon size={17} /> : null}{item.label}</Link>;
             })}
-            {isWorkspace ? <><Link to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium hover:bg-accent"><UserRound size={17} />Account</Link><Button className="mt-2" asChild><Link to="/cvs/new" onClick={() => setOpen(false)}><Plus size={17} />Create CV</Link></Button><Button variant="text" className="mt-1 justify-start" onClick={() => void signOut()}><LogOut size={17} />Sign out</Button></> : <><Link to="/auth" onClick={() => setOpen(false)} className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Sign in</Link><Button asChild className="mt-2"><Link to="/templates" onClick={() => setOpen(false)}>Create my CV <Plus size={17} /></Link></Button></>}
+            {isWorkspace ? <>{isAdmin ? <Link to="/admin" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium hover:bg-accent"><ShieldCheck size={17} />Admin</Link> : null}<Link to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-md px-3 py-3 text-sm font-medium hover:bg-accent"><UserRound size={17} />Account</Link><Button className="mt-2" asChild><Link to="/cvs/new" onClick={() => setOpen(false)}><Plus size={17} />Create CV</Link></Button><Button variant="text" className="mt-1 justify-start" onClick={() => void signOut()}><LogOut size={17} />Sign out</Button></> : <><Link to="/auth" onClick={() => setOpen(false)} className="rounded-md px-3 py-3 text-sm font-medium hover:bg-accent">Sign in</Link><Button asChild className="mt-2"><Link to="/templates" onClick={() => setOpen(false)}>Create my CV <Plus size={17} /></Link></Button></>}
           </div>
         </nav>
       ) : null}

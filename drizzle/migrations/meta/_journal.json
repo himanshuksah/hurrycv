@@ -43,6 +43,13 @@
       "when": 1795273188395,
       "tag": "0005_create_private_resume_imports",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795276314421,
+      "tag": "0006_create_admin_activity_logs",
+      "breakpoints": true
     }
   ]
 }
