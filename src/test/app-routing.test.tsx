@@ -24,6 +24,7 @@ describe("App routing", () => {
       "/auth",
       "/reset-password",
       "/dashboard",
+      "/settings",
       "/cvs/new",
       "/cvs/example-cv/edit",
       "/sitemap.xml",

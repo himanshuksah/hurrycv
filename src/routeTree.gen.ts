@@ -23,6 +23,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as TemplatesSlugRouteImport } from './routes/templates.$slug'
 import { Route as AuthenticatedCvsNewRouteImport } from './routes/_authenticated/cvs.new'
 import { Route as AuthenticatedCvsCvIdEditRouteImport } from './routes/_authenticated/cvs.$cvId.edit'
@@ -96,6 +97,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const TemplatesSlugRoute = TemplatesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/templates': typeof TemplatesRouteWithChildren
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/templates/$slug': typeof TemplatesSlugRoute
   '/cvs/new': typeof AuthenticatedCvsNewRoute
   '/cvs/$cvId/edit': typeof AuthenticatedCvsCvIdEditRoute
@@ -145,6 +152,7 @@ export interface FileRoutesByTo {
   '/templates': typeof TemplatesRouteWithChildren
   '/terms': typeof TermsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/templates/$slug': typeof TemplatesSlugRoute
   '/cvs/new': typeof AuthenticatedCvsNewRoute
   '/cvs/$cvId/edit': typeof AuthenticatedCvsCvIdEditRoute
@@ -165,6 +173,7 @@ export interface FileRoutesById {
   '/templates': typeof TemplatesRouteWithChildren
   '/terms': typeof TermsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/templates/$slug': typeof TemplatesSlugRoute
   '/_authenticated/cvs/new': typeof AuthenticatedCvsNewRoute
   '/_authenticated/cvs/$cvId/edit': typeof AuthenticatedCvsCvIdEditRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/templates'
     | '/terms'
     | '/dashboard'
+    | '/settings'
     | '/templates/$slug'
     | '/cvs/new'
     | '/cvs/$cvId/edit'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/templates'
     | '/terms'
     | '/dashboard'
+    | '/settings'
     | '/templates/$slug'
     | '/cvs/new'
     | '/cvs/$cvId/edit'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/templates'
     | '/terms'
     | '/_authenticated/dashboard'
+    | '/_authenticated/settings'
     | '/templates/$slug'
     | '/_authenticated/cvs/new'
     | '/_authenticated/cvs/$cvId/edit'
@@ -343,6 +355,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/templates/$slug': {
       id: '/templates/$slug'
       path: '/$slug'
@@ -369,12 +388,14 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedCvsNewRoute: typeof AuthenticatedCvsNewRoute
   AuthenticatedCvsCvIdEditRoute: typeof AuthenticatedCvsCvIdEditRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedCvsNewRoute: AuthenticatedCvsNewRoute,
   AuthenticatedCvsCvIdEditRoute: AuthenticatedCvsCvIdEditRoute,
 }

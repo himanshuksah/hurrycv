@@ -34,3 +34,4 @@ use the editor.
 - Keep public page layout and shared sample template data in reusable frontend modules so the Phase 1 site remains portable to the planned PHP/MySQL backend.
 - Keep public CV template definitions in a browser-safe data module so template previews and the sitemap derive from the same source.
 - Keep CV normalization and completion rules in a browser-safe domain module; call authenticated server functions for every private CV and AI operation.
+- Keep account exports and deletion-request transitions inside authenticated server functions; browser code only downloads its returned owner-scoped data and ends the local session.

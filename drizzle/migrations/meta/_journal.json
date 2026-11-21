@@ -15,6 +15,13 @@
       "when": 1795258507599,
       "tag": "0001_create_private_cvs_and_ai_suggestions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795259573254,
+      "tag": "0002_create_account_deletion_requests",
+      "breakpoints": true
     }
   ]
 }
