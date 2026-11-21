@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { CheckCircle2, Eye, EyeOff, FileText, LockKeyhole, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -16,16 +16,8 @@ function GoogleMark() {
   return <svg aria-hidden="true" className="h-[18px] w-[18px]" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>;
 }
 
-function AuthIntroduction({ reset = false }: { reset?: boolean }) {
-  const highlights = reset
-    ? ["Keep your account protected", "Return to your saved CVs quickly"]
-    : ["Choose a polished starting point", "Refine every detail with confidence", "Keep your work private and secure"];
-
-  return <div className="auth-intro-entry max-w-xl"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">{reset ? "Account security" : "HurryCV workspace"}</p><h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-normal sm:text-5xl">{reset ? "Get back to your career story." : "A better way to present your best work."}</h1><p className="mt-5 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">{reset ? "Choose a new password, then continue building the CV that helps you stand out." : "Create, refine, and keep every version of your CV ready for the next opportunity."}</p><div className="mt-8 grid gap-4">{highlights.map((copy, index) => { const Icon = index === 0 ? FileText : index === 1 ? Sparkles : ShieldCheck; return <div className="flex items-center gap-3 text-sm font-semibold text-foreground" key={copy}><span className="grid h-9 w-9 place-items-center rounded-md bg-accent text-primary"><Icon size={18} /></span>{copy}</div>; })}</div></div>;
-}
-
-function AuthShell({ children, reset = false }: { children: ReactNode; reset?: boolean }) {
-  return <div className="flex min-h-screen flex-col bg-secondary text-foreground"><AppHeader variant="public" /><main className="flex flex-1 items-center px-5 py-12 sm:py-16"><div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1fr_0.86fr] lg:gap-20"><AuthIntroduction reset={reset} /><div className="w-full max-w-md justify-self-center lg:justify-self-end">{children}</div></div></main><Footer /></div>;
+function AuthShell({ children }: { children: ReactNode }) {
+  return <div className="flex min-h-screen flex-col bg-secondary text-foreground"><AppHeader variant="public" /><main className="flex flex-1 items-center justify-center px-5 py-12 sm:py-16"><div className="w-full max-w-md">{children}</div></main><Footer /></div>;
 }
 
 export function AuthPage() {
@@ -116,5 +108,5 @@ export function ResetPasswordPage() {
 
   const message = resetLinkState === "expired" ? "This password-reset link has expired or has already been used. If this tab was opened from the latest link, return to it and choose your new password. Otherwise, request a new link." : "Open the password-reset link from your email to choose a new password.";
 
-  return <AuthShell reset><section className="auth-card-entry rounded-md border border-border bg-card p-6 shadow-card sm:p-8"><LockKeyhole className="text-primary" size={28} /><h2 className="mt-5 text-3xl font-extrabold">Choose a new password</h2>{resetLinkState === "ready" ? <form className="mt-6 grid gap-4" onSubmit={submit}><div className="grid gap-2"><Label htmlFor="new-password">New password</Label><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></div><Button type="submit" disabled={busy}>{busy ? "Updating…" : "Update password"}</Button></form> : <div className="mt-4 grid gap-5"><p className="leading-7 text-muted-foreground">{message}</p>{resetLinkState === "expired" ? <Button asChild><Link to="/auth">Request a new reset link</Link></Button> : null}</div>}</section></AuthShell>;
+  return <AuthShell><section className="auth-card-entry rounded-md border border-border bg-card p-6 shadow-card sm:p-8"><LockKeyhole className="text-primary" size={28} /><h1 className="mt-5 text-3xl font-extrabold">Choose a new password</h1>{resetLinkState === "ready" ? <form className="mt-6 grid gap-4" onSubmit={submit}><div className="grid gap-2"><Label htmlFor="new-password">New password</Label><Input id="new-password" type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></div><Button type="submit" disabled={busy}>{busy ? "Updating…" : "Update password"}</Button></form> : <div className="mt-4 grid gap-5"><p className="leading-7 text-muted-foreground">{message}</p>{resetLinkState === "expired" ? <Button asChild><Link to="/auth">Request a new reset link</Link></Button> : null}</div>}</section></AuthShell>;
 }
