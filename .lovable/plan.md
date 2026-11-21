@@ -8,13 +8,14 @@ HurryCV will be a mobile-friendly, free-to-start CV builder for students through
 
 - **Application:** TanStack Start, React 19, TypeScript, Tailwind CSS v4, shadcn/ui-style primitives, React Hook Form + Zod, TanStack Query, and Lucide icons.
 - **Design system:** a clean, high-trust editorial workspace using the requested blue brand palette, white background, dark slate text, and Manrope or Inter. The HurryCV wordmark will be original typography plus a simple document/checkmark motif.
-- **Backend:** Enable Lovable Cloud after approval for managed PostgreSQL, user sign-in, private storage, and server functions. Use its generated browser client for user-scoped reads and authenticated server functions for privileged operations.
-- **Hosting:** deploy the TanStack Start application to its managed Edge runtime. Configure `hurrycv.com` and `www.hurrycv.com`, TLS, redirects, production environment secrets, private storage access policies, and transactional-email domain settings before launch.
+- **Application boundary:** retain TanStack Start, React, TypeScript, Tailwind CSS, and reusable domain types for the web client, but keep browser views independent of any provider-specific database client. All future private operations use a documented API contract.
+- **Self-hosted backend target:** plan the production backend as a PHP API with MySQL on Hostinger shared hosting. It will own authentication, authorization, CV records, template administration, storage access, rate limiting, email, exports, and audit logs. PHP sessions or secure bearer tokens must be server-validated; browser code never connects directly to MySQL.
+- **Hosting:** build the public frontend as a portable static deployment for Hostinger, with client routes configured for deep links, HTTPS, `hurrycv.com`/`www.hurrycv.com` redirects, PHP API routing, production secrets, private file storage outside the public web root (or an S3-compatible private provider), scheduled-task support, backups, and transactional-email configuration. Shared hosting cannot run the TanStack server runtime, so server-rendered/app-server features require either a static-client adaptation or a separate Node-capable host; the PHP API is the recommended self-hosted replacement.
 - **Observability:** central error reporting, audit events for sensitive administrator actions, and server-side logs for imports and PDF failures. Add privacy-conscious product analytics after consent and legal copy are in place.
 
 ## Database and storage design
 
-All private data receives row-level access rules: users only see and modify rows they own; administrators act through a separate roles table and server-validated authorization. Every public table migration will include the required grants plus its access rules.
+All private data is enforced by PHP API authorization: every owner-scoped query filters by the authenticated account, and every administrator operation uses a separate server-validated role. MySQL foreign keys, indexes, transaction boundaries, audit trails, and least-privileged database credentials replace database-client access from the browser.
 
 ### Identity and access
 
@@ -44,7 +45,7 @@ All private data receives row-level access rules: users only see and modify rows
 
 - Email/password registration, verified-email state, sign-in, sign-out, forgot password, public reset-password page, and account deletion.
 - Because profiles are required, the profile record is securely auto-created on registration and users can update only their own profile.
-- Authenticated product routes live under the managed protected layout; public marketing, legal, template previews, contact, and password recovery routes remain public.
+- Authenticated product routes use a client-side route gate that validates the PHP API session; every private API action repeats the server-side session and ownership check. Public marketing, legal, template previews, contact, and password recovery routes remain public.
 - Admin routes require a server-verified `admin` role for both the screen and every private operation. Client-side UI checks are presentation only, never authorization.
 - Sign-out clears cached private data before ending the session; account deletion anonymizes/removes personal data, private files, CV records, and active sessions according to the finalized retention policy.
 
@@ -111,16 +112,24 @@ Each public page receives its own title, description, Open Graph metadata, and s
 - Offer account data export in a portable, owner-authenticated archive of profile and CV data, with a short-lived protected download. Secure account deletion requires re-authentication and confirmation, observes the chosen grace/retention policy, deletes private source files and CV assets, and leaves only minimal non-personal security/audit evidence when legally required.
 - Publish privacy/terms content covering uploaded resumes, retention/deletion, email verification, sessions, exports, and analytics. Add backup/restore, migration, and incident-response runbooks before production launch.
 
+## Self-hosting handoff requirements
+
+- Maintain a provider-neutral API specification and shared request/response types from Phase 2 onward. Never import a cloud-specific data client directly into UI components.
+- Deliver MySQL migrations, seed data, PHP API routes, `.env` documentation, Hostinger deployment instructions, rewrite rules for client routes/API endpoints, and a backup/restore guide with each backend phase.
+- Place original resumes and generated exports in storage unreachable from public URLs. PHP serves them only after identity/ownership verification, using short-lived download authorizations.
+- Use PHP-compatible libraries/services for mail, PDF, DOCX/PDF parsing, and OCR. Verify Hostinger’s PHP version, extension availability, cron access, upload-size limits, memory limits, and outbound email before selecting those packages.
+- Keep Phase 1 frontend-only and portable. It can be reviewed in Lovable now and deployed as static public pages on Hostinger later without authentication or database infrastructure.
+
 ## Implementation phases
 
 1. **Foundation and brand** — build HurryCV design tokens/wordmark, blue-and-white public shell, responsive homepage, template gallery and individual previews, Features, How It Works, About, Contact, FAQ, Privacy, and Terms pages; add route-specific SEO and the TechnicalHimanshu attribution. Establish English as the first locale with Unicode-ready visible copy and data conventions. **Acceptance:** every public route is responsive, accessible, branded, metadata-complete, original, and has no placeholder content; desktop, tablet, and mobile navigation all work. No authentication, database-dependent feature, CV editor, PDF generation, or resume parsing ships in this phase.
-2. **Identity and authorization** — schema migrations, secure profile trigger, roles, email authentication, verification/recovery/reset, security-session controls, login-attempt protection, export/deletion foundations, protected route gate, and tests for access rules. **Acceptance:** verification/recovery work, session revocation is secure, deletion/export demand confirmation, and users/admins can access only authorized data and screens.
-3. **CV data and dashboard** — CV schema, RLS, dashboard, create/duplicate/archive/list flows, editable profile, completion indicators, version checkpoints, autosave, visible save state, recovery, and target-country/resume-convention selection. **Acceptance:** multiple independent CVs persist safely; interrupted changes can be recovered; completion feedback is accurate and never blocks a user; sensitive personal information remains optional.
+2. **Identity and authorization** — MySQL migrations, PHP profile creation, roles, email authentication, verification/recovery/reset, security-session controls, login-attempt protection, export/deletion foundations, protected route gate, and tests for API access rules. **Acceptance:** verification/recovery work, session revocation is secure, deletion/export demand confirmation, and users/admins can access only authorized data and screens.
+3. **CV data and dashboard** — MySQL CV schema, server-side ownership enforcement, dashboard, create/duplicate/archive/list flows, editable profile, completion indicators, version checkpoints, autosave, visible save state, recovery, and target-country/resume-convention selection. **Acceptance:** multiple independent CVs persist safely; interrupted changes can be recovered; completion feedback is accurate and never blocks a user; sensitive personal information remains optional.
 4. **Builder and templates** — canonical CV forms, stepper, live preview, undo/redo, drag ordering, section/record duplication, section controls, design controls, validated template-specific customizations, template gallery/details, and 10 original launch templates. **Acceptance:** every section stays editable, all editor operations are reversible, template changes preserve data, and each template supports its declared options.
 5. **PDF quality** — PDF adapter, A4/Letter, font/image/link support, long-document fixtures, download UI, preview/PDF parity tests, and comprehensive visual multi-page testing. **Acceptance:** all templates produce non-overlapping, selectable, correctly paginated PDFs whose output closely matches their previews.
 6. **Resume import** — private upload, duplicate detection, PDF/DOCX extraction, OCR planning and implementation for scans, multi-column parsing safeguards, confidence indicators, structured draft review/correction, import-to-new-CV flow, failure handling, and security tests. **Acceptance:** originals remain private, duplicate uploads are clearly surfaced without automatic merging, users see confidence and can correct every field, and poor/scanned/multi-column inputs degrade safely to review rather than corrupting a CV.
 7. **Administration** — secured admin dashboard, user/template/category/message/site-settings management, draft template preview, revision review, publish/unpublish/rollback workflow, featured controls, activity logs, and analytics. **Acceptance:** only authorized administrators can preview/publish templates; public galleries show only published revisions; all publishing actions are auditable.
-8. **Production hardening** — performance profiling, accessibility review, responsive browser validation, abuse controls, data-retention behavior, full security and multi-page regression suite, custom-domain configuration, monitoring, and launch checklist. **Acceptance:** critical flows pass end-to-end tests, private-access checks resist direct-request attempts, launch monitoring is active, and `hurrycv.com` is production-ready.
+8. **Production hardening and Hostinger handoff** — performance profiling, accessibility review, responsive browser validation, abuse controls, data-retention behavior, full security and multi-page regression suite, MySQL migrations/seeds, PHP API deployment, Hostinger configuration, custom-domain configuration, monitoring, backups, and launch checklist. **Acceptance:** critical flows pass end-to-end tests, private-access checks resist direct-request attempts, a clean Hostinger deployment succeeds from documented steps, launch monitoring is active, and `hurrycv.com` is production-ready.
 
 ## Acceptance gates
 
@@ -133,5 +142,6 @@ Each public page receives its own title, description, Open Graph metadata, and s
 ## Technical details requiring final implementation validation
 
 - Confirm Edge-compatible PDF/DOCX extraction libraries and PDF font licensing before choosing packages.
-- Configure production email sender/domain, custom domain, storage limits, and privacy retention durations before the account features are released.
-- Seed initial templates and categories through migrations so development, preview, and production have a repeatable baseline.
+- Confirm Hostinger’s PHP runtime, extensions, upload/memory limits, cron access, private storage design, and email delivery approach before choosing server-side packages.
+- Configure production email sender/domain, custom domain, storage limits, privacy retention durations, and MySQL backup schedules before the account features are released.
+- Seed initial templates and categories through MySQL migrations so development, staging, and production have a repeatable baseline.
