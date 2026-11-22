@@ -1,11 +1,13 @@
 export const adminCVDeleteConfirmation = "DELETE CV";
 export const adminResumeDeleteConfirmation = "DELETE RESUME";
 export const accountStatuses = ["active", "inactive", "suspended"] as const;
+export const membershipPlans = ["free", "premium"] as const;
 export const templateLayouts = ["sidebar", "editorial", "compact", "classic", "split", "executive", "profile", "monochrome", "dark"] as const;
 export const templateAccents = ["blue", "cyan", "slate", "green", "navy"] as const;
 export const templateAccessLevels = ["free", "premium"] as const;
 
 export type AccountStatus = (typeof accountStatuses)[number];
+export type MembershipPlan = (typeof membershipPlans)[number];
 export type TemplateLayout = (typeof templateLayouts)[number];
 export type TemplateAccent = (typeof templateAccents)[number];
 export type TemplateAccessLevel = (typeof templateAccessLevels)[number];
@@ -20,6 +22,10 @@ export function isAdminDeleteConfirmed(value: unknown, confirmation: string): bo
 
 export function normalizeAccountStatus(value: unknown): AccountStatus {
   return allowed(value, accountStatuses, "active");
+}
+
+export function normalizeMembershipPlan(value: unknown): MembershipPlan {
+  return allowed(value, membershipPlans, "free");
 }
 
 export function normalizeTemplateInput(value: Record<string, unknown>) {

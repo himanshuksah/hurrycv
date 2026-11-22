@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { adminCVDeleteConfirmation, adminResumeDeleteConfirmation, exceptionalAccessExpiry, isAdminDeleteConfirmed, isExceptionalAccessValid, normalizeAccountStatus, normalizeTemplateInput } from "@/lib/admin-data";
+import { adminCVDeleteConfirmation, adminResumeDeleteConfirmation, exceptionalAccessExpiry, isAdminDeleteConfirmed, isExceptionalAccessValid, normalizeAccountStatus, normalizeMembershipPlan, normalizeTemplateInput } from "@/lib/admin-data";
 
 describe("administrator removal confirmations", () => {
   it("requires DELETE CV to remove a CV", () => {
@@ -18,6 +18,12 @@ describe("administrator account and template rules", () => {
   it("only allows supported account statuses", () => {
     expect(normalizeAccountStatus("suspended")).toBe("suspended");
     expect(normalizeAccountStatus("deleted")).toBe("active");
+  });
+
+  it("allows administrators to assign Premium or return a member to Free Forever", () => {
+    expect(normalizeMembershipPlan("premium")).toBe("premium");
+    expect(normalizeMembershipPlan("free")).toBe("free");
+    expect(normalizeMembershipPlan("enterprise")).toBe("free");
   });
 
   it("keeps template configuration within supported design options", () => {

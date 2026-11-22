@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { exceptionalAccessExpiry, isExceptionalAccessValid, normalizeAccountStatus, normalizeTemplateInput } from "@/lib/admin-data";
+import { exceptionalAccessExpiry, isExceptionalAccessValid, normalizeAccountStatus, normalizeMembershipPlan, normalizeTemplateInput } from "@/lib/admin-data";
 import { readDocument } from "@/lib/cv-data";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
@@ -28,7 +28,7 @@ export const getAdminDashboard = createServerFn({ method: "GET" }).middleware([r
   const supabaseAdmin = await adminClient();
   const [{ data: authData, error: usersError }, { data: profiles, error: profilesError }, cvs, downloads, { data: downloadRows, error: downloadRowsError }, imports, { data: templates, error: templatesError }, { data: activity }] = await Promise.all([
     supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-    supabaseAdmin.from("profiles").select("id, account_status, last_active_at"),
+    supabaseAdmin.from("profiles").select("id, account_status, last_active_at, plan_key"),
     supabaseAdmin.from("cvs").select("id", { count: "exact", head: true }),
     supabaseAdmin.from("cv_download_events").select("id", { count: "exact", head: true }),
     supabaseAdmin.from("cv_download_events").select("template_slug"),
@@ -38,6 +38,7 @@ export const getAdminDashboard = createServerFn({ method: "GET" }).middleware([r
   ]);
   if (usersError || profilesError || cvs.error || downloads.error || downloadRowsError || imports.error || templatesError) throw new Error("Administrator statistics could not be loaded.");
   const profileStatus = new Map((profiles ?? []).map((profile) => [profile.id, profile.account_status]));
+  const premiumMembers = (profiles ?? []).filter((profile) => profile.plan_key === "premium").length;
   const managedTemplates = templates ?? [];
   const downloadCounts = new Map<string, number>();
   for (const row of downloadRows ?? []) downloadCounts.set(row.template_slug, (downloadCounts.get(row.template_slug) ?? 0) + 1);
@@ -45,6 +46,8 @@ export const getAdminDashboard = createServerFn({ method: "GET" }).middleware([r
   return {
     totalUsers: authData.users.length,
     activeUsers: authData.users.filter((user) => profileStatus.get(user.id) === "active").length,
+    premiumMembers,
+    freeMembers: Math.max(0, authData.users.length - premiumMembers),
     totalCVs: cvs.count ?? 0,
     totalDownloads: downloads.count ?? 0,
     totalDocuments: imports.count ?? 0,
@@ -87,6 +90,16 @@ export const updateAdminUser = createServerFn({ method: "POST" }).middleware([re
   const { error: roleError } = await supabaseAdmin.from("user_roles").insert({ user_id: data.id, role: data.role });
   if (roleError) throw new Error("This account role could not be saved.");
   await recordActivity(context.userId, "updated", "user_account", data.id, { status: data.status, role: data.role });
+  return { ok: true };
+});
+
+export const updateAdminMembership = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown; plan: unknown }) => ({ id: identifier(input.id), plan: normalizeMembershipPlan(input.plan) })).handler(async ({ data, context }) => {
+  await assertAdministrator(context);
+  if (!data.id) throw new Error("Choose an account first.");
+  const supabaseAdmin = await adminClient();
+  const { error } = await supabaseAdmin.from("profiles").upsert({ id: data.id, plan_key: data.plan, plan_updated_at: new Date().toISOString() }, { onConflict: "id" });
+  if (error) throw new Error("This membership plan could not be updated.");
+  await recordActivity(context.userId, data.plan === "premium" ? "assigned" : "revoked", "membership_plan", data.id, { plan: data.plan });
   return { ok: true };
 });
 
