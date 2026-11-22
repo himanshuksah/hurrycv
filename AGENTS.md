@@ -45,3 +45,4 @@ use the editor.
 - Keep resume originals in private storage and parsing results in owner-scoped import records; merge only user-selected sections into the portable CV document contract.
 - Keep cross-account administrator actions in authenticated server functions that verify the administrator role before privileged access and write an activity log after each correction or removal.
 - Keep shared CVs private by default; owners may use an opaque public link or an email allowlist verified server-side before a minimal read-only viewer is exposed.
+- Keep the selected template in the owner-scoped CV library DTO so each dashboard card can render the matching layout preview without loading private document contents.

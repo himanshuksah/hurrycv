@@ -4,7 +4,7 @@ import { templates } from "@/lib/template-data";
 
 describe("HurryCV template library", () => {
   it("includes the expanded shared selection for the gallery and CV builder", () => {
-    expect(templates).toHaveLength(18);
-    expect(templates.map((template) => template.slug)).toEqual(expect.arrayContaining(["atlas", "crest", "folio", "ledger", "stride"]));
+    expect(templates).toHaveLength(24);
+    expect(templates.map((template) => template.slug)).toEqual(expect.arrayContaining(["atlas", "crest", "folio", "ledger", "stride", "sage", "summit"]));
   });
 });

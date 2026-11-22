@@ -15,3 +15,4 @@
 - [ ] Phase 8 — production hardening and Hostinger handoff
 - [x] Phase 9 — owner-controlled public CV viewer, matching PDF download, and email-specific access
 - [x] Landing template gallery refinement — scroll-responsive header, hover previews, and expanded shared template selection
+- [x] Signed-in workspace refinement — template-led user dashboard, administrator summary, and complete shared sample previews

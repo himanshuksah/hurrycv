@@ -26,4 +26,10 @@ export const templates: Template[] = [
   { slug: "linea", name: "Linea", category: "ATS-friendly", description: "A precise, high-contrast format for scannable career history.", accent: "blue", layout: "monochrome" },
   { slug: "harbor", name: "Harbor", category: "Professional", description: "A refined sidebar layout for polished, balanced introductions.", accent: "green", layout: "sidebar" },
   { slug: "stride", name: "Stride", category: "Modern", description: "Clean visual rhythm for adaptable, contemporary careers.", accent: "cyan", layout: "split" },
+  { slug: "sage", name: "Sage", category: "Creative", description: "A composed green-led format for distinctive professional stories.", accent: "green", layout: "profile" },
+  { slug: "noir", name: "Noir", category: "Modern", description: "A confident contrast-led CV for bold, focused applications.", accent: "navy", layout: "monochrome" },
+  { slug: "solace", name: "Solace", category: "Minimal", description: "Soft visual structure with an easy-to-read editorial flow.", accent: "slate", layout: "editorial" },
+  { slug: "bloom", name: "Bloom", category: "Student", description: "A warm, approachable introduction for emerging talent.", accent: "cyan", layout: "profile" },
+  { slug: "summit", name: "Summit", category: "Executive", description: "A measured, high-authority presentation for career leadership.", accent: "navy", layout: "executive" },
+  { slug: "signal-blue", name: "Signal Blue", category: "Technical", description: "A clear, analytical layout for modern technical careers.", accent: "blue", layout: "split" },
 ];

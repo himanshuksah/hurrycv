@@ -84,7 +84,7 @@ export function ResumePreview({ template, compact = false }: { template: Templat
     <p className="template-copy">Led product direction across research, systems, and launch-ready interfaces.</p>
     <div className="template-job"><strong>Common Ground</strong><span>2019 — 2022</span></div>
     <div className="template-lines"><i /><i /><i /></div>
-    <div className="template-extra"><div className="template-label">EDUCATION</div><div className="template-job"><strong>University of Washington</strong><span>2015 — 2019</span></div><p className="template-copy">B.A. Interaction Design · Seattle, WA</p><div className="template-label">CORE SKILLS</div><div className="template-skills"><span>Product strategy</span><span>Research</span><span>Design systems</span><span>Figma</span></div></div>
+    <div className="template-extra"><div className="template-label">EDUCATION</div><div className="template-job"><strong>University of Washington</strong><span>2015 — 2019</span></div><p className="template-copy">B.A. Interaction Design · Seattle, WA</p><div className="template-label">CORE SKILLS</div><div className="template-skills"><span>Product strategy</span><span>Research</span><span>Design systems</span><span>Figma</span></div><div className="template-label">LANGUAGES</div><p className="template-copy">English · Native &nbsp; Spanish · Professional</p><div className="template-label">REFERENCES</div><div className="template-job"><strong>Jordan Lee · Director</strong><span>Available on request</span></div></div>
   </div>;
 }
 
