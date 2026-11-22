@@ -1,23 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { currencyCodes, currencyOptions, normalizeCurrency, type CurrencyCode } from "@/lib/currency-data";
 
-const storageKey = "hurrycv-currency";
-
 export function useCurrencyPreference() {
   const [currency, setCurrency] = useState<CurrencyCode>("INR");
-  useEffect(() => {
-    const update = () => setCurrency(normalizeCurrency(window.localStorage.getItem(storageKey)));
-    update();
-    window.addEventListener("hurrycv-currency-change", update);
-    return () => window.removeEventListener("hurrycv-currency-change", update);
-  }, []);
-  const chooseCurrency = (next: CurrencyCode) => {
-    window.localStorage.setItem(storageKey, next);
-    setCurrency(next);
-    window.dispatchEvent(new Event("hurrycv-currency-change"));
-  };
+  const chooseCurrency = (next: CurrencyCode) => setCurrency(next);
   return { currency, chooseCurrency };
 }
 

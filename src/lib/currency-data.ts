@@ -13,3 +13,7 @@ export function normalizeCurrency(value: unknown): CurrencyCode {
 export function premiumLifetimePrice(currency: CurrencyCode): string {
   return currency === "USD" ? "$5" : "₹99";
 }
+
+export function freePlanPrice(currency: CurrencyCode): string {
+  return currency === "USD" ? "$0" : "₹0";
+}
