@@ -5,13 +5,13 @@ import { templates } from "@/lib/template-data";
 
 export const Route = createFileRoute("/_authenticated/cvs/new")({
   staticData: { sitemap: false },
-  validateSearch: (search: Record<string, unknown>) => typeof search["template"] === "string" ? { template: search["template"] } : {},
+  validateSearch: (search: Record<string, unknown>) => ({ ...(typeof search["template"] === "string" ? { template: search["template"] } : {}), ...(search["import"] === true ? { import: true } : {}) }),
   head: () => pageHead("Create CV", "Start a private, editable HurryCV document.", "/cvs/new", true),
   component: NewCVRoute,
 });
 
 function NewCVRoute() {
-  const { template } = Route.useSearch();
+  const { template, import: startWithImport } = Route.useSearch();
   const selectedTemplate = templates.find((item) => item.slug === template)?.slug ?? "atlas";
-  return <NewCVPage selectedTemplate={selectedTemplate} />;
+  return <NewCVPage selectedTemplate={selectedTemplate} {...(startWithImport ? { startWithImport: true } : {})} />;
 }
