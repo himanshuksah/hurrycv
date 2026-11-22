@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Archive, ArrowRight, CheckCircle2, Copy, Download, FilePlus2, FileText, Layers3, LoaderCircle, RotateCcw, Search, Trash2 } from "lucide-react";
+import { Archive, ArrowRight, CheckCircle2, Copy, Download, FilePlus2, FileText, Layers3, LoaderCircle, RotateCcw, Search, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -32,6 +32,7 @@ export function DashboardPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState("");
+  const featuredTemplate = templates.find((template) => template.slug === "atlas");
 
   const load = async (nextView = view) => {
     setLoading(true);
@@ -95,14 +96,18 @@ export function DashboardPage() {
       <WorkspaceHeader />
       <section className="border-b border-border bg-background">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-2.5 text-sm text-muted-foreground lg:px-8"><CheckCircle2 size={16} className="text-primary" /><span>Changes save automatically.</span></div>
-        <div className="mx-auto max-w-7xl border-t border-border px-5 py-9 lg:px-8 lg:py-11">
-          <div className="max-w-3xl">
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Your CV workspace</p>
-            <h1 className="mt-3 text-4xl font-extrabold tracking-normal sm:text-5xl">Build a CV you’ll feel ready to send.</h1>
-            <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">Choose a design, add your experience, and download a polished PDF.</p>
-            <div className="mt-6 flex flex-wrap gap-3"><Button asChild size="large"><Link to="/templates"><Layers3 size={18} />Choose a template</Link></Button><Button asChild size="large" variant="outline"><Link to="/cvs/new"><FilePlus2 size={18} />Start from blank</Link></Button></div>
+        <div className="mx-auto grid max-w-7xl border-t border-border lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="px-5 py-10 lg:px-8 lg:py-14">
+            <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-primary"><span className="h-2 w-2 rounded-full bg-primary" /><span>Your CV workspace</span></div>
+            <h1 className="mt-4 max-w-2xl text-4xl font-extrabold tracking-normal sm:text-5xl">Build a CV you’ll feel ready to send.</h1>
+            <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">Choose a design, add your experience, and download a polished PDF.</p>
+            <div className="mt-7 flex flex-wrap gap-3"><Button asChild size="large"><Link to="/templates"><Sparkles size={18} />Choose a template</Link></Button><Button asChild size="large" variant="outline"><Link to="/cvs/new"><FilePlus2 size={18} />Start from blank</Link></Button></div>
           </div>
-          <div className="mt-9 grid divide-y divide-border border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="relative hidden overflow-hidden border-l border-border bg-accent p-8 lg:block">
+            <div className="absolute right-8 top-8 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-primary"><Sparkles size={14} />Featured design</div>
+            <div className="mx-auto mt-8 w-52 -rotate-3 shadow-card transition-transform duration-300 hover:rotate-0">{featuredTemplate ? <ResumePreview template={featuredTemplate} compact /> : null}</div>
+          </div>
+          <div className="col-span-full grid divide-y divide-border border-t border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             <WorkspaceStep number="01" icon={<Layers3 size={18} />} title="Choose design" />
             <WorkspaceStep number="02" icon={<FileText size={18} />} title="Add details" />
             <WorkspaceStep number="03" icon={<Download size={18} />} title="Download PDF" />
@@ -130,7 +135,7 @@ export function DashboardPage() {
 
 function WorkspaceStep({ number, icon, title }: { number: string; icon: React.ReactNode; title: string }) { return <div className="flex items-center gap-3 px-1 py-4 sm:px-5 sm:py-5"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-primary">{icon}</span><div><p className="text-xs font-bold text-primary">{number}</p><h2 className="mt-0.5 text-sm font-bold text-foreground">{title}</h2></div></div>; }
 
-function WorkspaceFooter() { const currentYear = new Date().getUTCFullYear(); const copyrightYears = currentYear === 2026 ? "2026" : `2026 - ${currentYear}`; return <footer className="border-t border-border bg-background"><div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8"><p><Link to="/" className="font-semibold text-primary hover:underline">HurryCV</Link> Copyright © {copyrightYears} All Rights Reserved. Created with <span aria-label="love" role="img">❤️</span> By <a href="https://technicalhimanshu.in/" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">Technical Himanshu</a>.</p><div className="flex flex-wrap gap-x-5 gap-y-2"><Link to="/privacy" className="hover:text-primary">Privacy</Link><Link to="/terms" className="hover:text-primary">Terms</Link><Link to="/contact" className="hover:text-primary">Contact</Link></div></div></footer>; }
+function WorkspaceFooter() { const currentYear = new Date().getUTCFullYear(); const copyrightYears = currentYear === 2026 ? "2026" : `2026 - ${currentYear}`; return <footer className="border-t border-border bg-background"><div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-5 py-7 text-center text-sm text-muted-foreground lg:px-8"><div className="flex flex-wrap justify-center gap-x-5 gap-y-2"><Link to="/privacy" className="hover:text-primary">Privacy</Link><Link to="/terms" className="hover:text-primary">Terms</Link><Link to="/contact" className="hover:text-primary">Contact</Link></div><p><Link to="/" className="font-semibold text-primary hover:underline">HurryCV</Link> Copyright © {copyrightYears} All Rights Reserved. Created with <span aria-label="love" role="img">❤️</span> By <a href="https://technicalhimanshu.in/" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">Technical Himanshu</a>.</p></div></footer>; }
 
 function EmptyState({ archived, filtered }: { archived: boolean; filtered: boolean }) { return <div className="mt-8 border-y border-border bg-background px-5 py-14 text-center"><Archive className="mx-auto text-primary" size={28} /><h3 className="mt-4 text-xl font-extrabold">{archived ? "Your archive is clear." : filtered ? "No CVs match these filters." : "Your first CV starts here."}</h3><p className="mx-auto mt-2 max-w-md leading-7 text-muted-foreground">{archived ? "Archived CVs stay available to restore whenever you need them." : filtered ? "Try a different search or remove a filter to see more CVs." : "Select a professional template or start from a clean page, then make every section your own."}</p>{!archived && !filtered ? <div className="mt-6 flex justify-center"><Button asChild><Link to="/templates"><Layers3 size={17} />Choose a template</Link></Button></div> : null}</div>; }
 
