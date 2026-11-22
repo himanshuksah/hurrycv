@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Archive, ArrowRight, CheckCircle2, Copy, Download, FilePlus2, FileText, Layers3, LoaderCircle, RotateCcw, Search, Sparkles, Trash2 } from "lucide-react";
+import { Archive, ArrowRight, CheckCircle2, Copy, FilePlus2, FileText, Layers3, LayoutTemplate, LoaderCircle, RotateCcw, Search, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -95,31 +95,29 @@ export function DashboardPage() {
     <main className="flex min-h-screen flex-col bg-secondary">
       <WorkspaceHeader />
       <section className="border-b border-border bg-background">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-2.5 text-sm text-muted-foreground lg:px-8"><CheckCircle2 size={16} className="text-primary" /><span>Changes save automatically.</span></div>
-        <div className="mx-auto grid max-w-7xl border-t border-border lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="px-5 py-10 lg:px-8 lg:py-14">
-            <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.14em] text-primary"><span className="h-2 w-2 rounded-full bg-primary" /><span>Your CV workspace</span></div>
-            <h1 className="mt-4 max-w-2xl text-4xl font-extrabold tracking-normal sm:text-5xl">Build a CV you’ll feel ready to send.</h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">Choose a design, add your experience, and download a polished PDF.</p>
-            <div className="mt-7 flex flex-wrap gap-3"><Button asChild size="large"><Link to="/templates"><Sparkles size={18} />Choose a template</Link></Button><Button asChild size="large" variant="outline"><Link to="/cvs/new"><FilePlus2 size={18} />Start from blank</Link></Button></div>
-          </div>
-          <div className="relative hidden overflow-hidden border-l border-border bg-accent p-8 lg:block">
-            <div className="absolute right-8 top-8 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-primary"><Sparkles size={14} />Featured design</div>
-            <div className="mx-auto mt-8 w-52 -rotate-3 shadow-card transition-transform duration-300 hover:rotate-0">{featuredTemplate ? <ResumePreview template={featuredTemplate} compact /> : null}</div>
-          </div>
-          <div className="col-span-full grid divide-y divide-border border-t border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <WorkspaceStep number="01" icon={<Layers3 size={18} />} title="Choose design" />
-            <WorkspaceStep number="02" icon={<FileText size={18} />} title="Add details" />
-            <WorkspaceStep number="03" icon={<Download size={18} />} title="Download PDF" />
-          </div>
-        </div>
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-2.5 text-sm text-muted-foreground lg:px-8"><CheckCircle2 size={16} className="text-primary" /><span>Your changes save automatically.</span></div>
       </section>
 
       <section className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 lg:px-8 lg:py-12">
-        <section>
+        <section className="border-b border-border pb-10">
+          <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+            <div className="min-w-0"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Resume builder</p><h1 className="mt-3 text-3xl font-extrabold tracking-normal sm:text-4xl">Your next opportunity starts here.</h1><p className="mt-3 max-w-xl leading-7 text-muted-foreground">Choose a polished design, add your details, and prepare a CV that is ready to send.</p></div>
+            <Button asChild size="large" className="shrink-0"><Link to="/templates"><FilePlus2 size={18} />New CV</Link></Button>
+          </div>
+        </section>
+
+        <section className="py-10">
+          <div className="flex items-center justify-between gap-4"><div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Start with a design</p><h2 className="mt-2 text-2xl font-extrabold">Sample templates</h2></div><Button asChild variant="text" size="sm" className="shrink-0"><Link to="/templates">See all <ArrowRight size={16} /></Link></Button></div>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <Link to="/cvs/new" className="group grid min-h-72 place-items-center border border-dashed border-border bg-card p-5 text-center transition hover:border-primary hover:bg-accent"><div><span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-accent text-primary transition group-hover:bg-primary group-hover:text-primary-foreground"><FilePlus2 size={20} /></span><p className="mt-4 font-bold">Create blank CV</p><p className="mt-2 text-sm leading-6 text-muted-foreground">Start from a clean page.</p></div></Link>
+            {templates.slice(0, 4).map((template) => <TemplateShelfCard key={template.slug} slug={template.slug} name={template.name} template={template} />)}
+          </div>
+        </section>
+
+        <section className="border-t border-border py-10">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Your CV library</p><h2 className="mt-2 text-2xl font-extrabold">{view === "active" ? "Your CVs" : "Archived CVs"}</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">{view === "active" ? "Open, duplicate, archive, or remove a CV whenever you need." : "Restore a CV whenever you need it again."}</p></div>
-            <div className="flex rounded-md border border-border bg-card p-1"><Button size="sm" variant={view === "active" ? "primary" : "text"} onClick={() => setView("active")}>Active</Button><Button size="sm" variant={view === "archived" ? "primary" : "text"} onClick={() => setView("archived")}>Archive</Button></div>
+            <div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">My CVs</p><h2 className="mt-2 text-2xl font-extrabold">{view === "active" ? "Your drafts" : "Archived CVs"}</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">{view === "active" ? "Continue, duplicate, archive, or remove a CV whenever you need." : "Restore a CV whenever you need it again."}</p></div>
+            <div className="flex rounded-md border border-border bg-card p-1"><Button size="sm" variant={view === "active" ? "primary" : "text"} onClick={() => setView("active")}>Drafts</Button><Button size="sm" variant={view === "archived" ? "primary" : "text"} onClick={() => setView("archived")}>Archive</Button></div>
           </div>
           {cvs.length || query || country !== "all" ? <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end"><div className="relative"><Search className="pointer-events-none absolute left-3 top-2.5 text-muted-foreground" size={16} /><Input aria-label="Search CVs" className="pl-9 sm:w-64" placeholder="Search your CVs" value={query} onChange={(event) => setQuery(event.target.value)} /></div><select aria-label="Filter by target country" className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground" value={country} onChange={(event) => setCountry(event.target.value)}><option value="all">All countries</option>{countries.map((name) => <option key={name} value={name}>{name}</option>)}</select></div> : null}
           {loading ? <div className="mt-10 flex items-center gap-3 text-muted-foreground"><LoaderCircle className="animate-spin" size={20} />Loading your CVs…</div> : shown.length ? <div className="mt-7 grid gap-4 lg:grid-cols-2">{shown.map((cv) => <CVCard key={cv.id} cv={cv} archived={view === "archived"} busy={busyId === cv.id} onDuplicate={duplicate} onArchive={changeArchive} onDelete={(id) => { setDeleteId(id); setConfirmation(""); }} />)}</div> : <EmptyState archived={view === "archived"} filtered={Boolean(query || country !== "all")} />}
@@ -133,7 +131,7 @@ export function DashboardPage() {
   );
 }
 
-function WorkspaceStep({ number, icon, title }: { number: string; icon: React.ReactNode; title: string }) { return <div className="flex items-center gap-3 px-1 py-4 sm:px-5 sm:py-5"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-primary">{icon}</span><div><p className="text-xs font-bold text-primary">{number}</p><h2 className="mt-0.5 text-sm font-bold text-foreground">{title}</h2></div></div>; }
+function TemplateShelfCard({ slug, name, template }: { slug: string; name: string; template: (typeof templates)[number] }) { return <Link to="/cvs/new" search={{ template: slug }} className="group overflow-hidden border border-border bg-card shadow-card transition hover:-translate-y-1 hover:border-primary"><div className="bg-secondary p-3"><ResumePreview template={template} compact /></div><div className="flex items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="truncate font-bold">{name}</p><p className="mt-1 text-sm text-muted-foreground">Use this layout</p></div><LayoutTemplate size={18} className="shrink-0 text-primary" /></div></Link>; }
 
 function WorkspaceFooter() { const currentYear = new Date().getUTCFullYear(); const copyrightYears = currentYear === 2026 ? "2026" : `2026 - ${currentYear}`; return <footer className="border-t border-border bg-background"><div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-5 py-7 text-center text-sm text-muted-foreground lg:px-8"><div className="flex flex-wrap justify-center gap-x-5 gap-y-2"><Link to="/privacy" className="hover:text-primary">Privacy</Link><Link to="/terms" className="hover:text-primary">Terms</Link><Link to="/contact" className="hover:text-primary">Contact</Link></div><p><Link to="/" className="font-semibold text-primary hover:underline">HurryCV</Link> Copyright © {copyrightYears} All Rights Reserved. Created with <span aria-label="love" role="img">❤️</span> By <a href="https://technicalhimanshu.in/" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">Technical Himanshu</a>.</p></div></footer>; }
 
