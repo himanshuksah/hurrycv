@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Archive, ArrowRight, CheckCircle2, Copy, FilePlus2, FileText, LoaderCircle, RotateCcw, Search, Trash2 } from "lucide-react";
+import { Archive, ArrowRight, CheckCircle2, Copy, Download, FilePlus2, FileText, Layers3, LoaderCircle, RotateCcw, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -91,22 +91,29 @@ export function DashboardPage() {
   }
 
   return (
-    <main className="min-h-screen bg-secondary">
+    <main className="flex min-h-screen flex-col bg-secondary">
       <WorkspaceHeader />
       <section className="border-b border-border bg-background">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 text-sm text-muted-foreground lg:px-8"><CheckCircle2 size={16} className="text-primary" /><span>Your changes are saved automatically.</span></div>
-        <div className="mx-auto max-w-7xl border-t border-border px-5 py-10 lg:px-8 lg:py-12">
-          <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Your CV workspace</p>
-          <h1 className="mt-3 max-w-2xl text-4xl font-extrabold tracking-normal sm:text-5xl">Build your next CV with confidence.</h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">Choose a template, add your experience, then download a polished PDF when you are ready.</p>
-          <div className="mt-7 flex flex-wrap gap-3"><Button asChild size="large"><Link to="/templates"><FileText size={18} />Choose a template</Link></Button><Button asChild size="large" variant="secondary"><Link to="/cvs/new"><FilePlus2 size={18} />Start blank</Link></Button></div>
+        <div className="mx-auto grid max-w-7xl gap-10 border-t border-border px-5 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:px-8 lg:py-14">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Your CV workspace</p>
+            <h1 className="mt-3 max-w-2xl text-4xl font-extrabold tracking-normal sm:text-5xl">Build a CV you’ll feel ready to send.</h1>
+            <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">Start with a professional design, make your experience clear, and download a polished PDF when it is ready.</p>
+            <div className="mt-7 flex flex-wrap gap-3"><Button asChild size="large"><Link to="/templates"><Layers3 size={18} />Choose a template</Link></Button><Button asChild size="large" variant="secondary"><Link to="/cvs/new"><FilePlus2 size={18} />Start blank</Link></Button></div>
+          </div>
+          <div className="grid content-center gap-5 border-l-2 border-primary/20 pl-5 sm:grid-cols-3 sm:gap-4 sm:pl-6 lg:grid-cols-1">
+            <WorkspaceStep number="01" icon={<Layers3 size={18} />} title="Choose a design" copy="Pick a layout that fits your next role." />
+            <WorkspaceStep number="02" icon={<FileText size={18} />} title="Add your details" copy="Keep every section clear and current." />
+            <WorkspaceStep number="03" icon={<Download size={18} />} title="Download your PDF" copy="Save a polished version when you are ready." />
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-12">
+      <section className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 lg:px-8 lg:py-12">
         <section>
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Your CV library</p><h2 className="mt-2 text-2xl font-extrabold">{view === "active" ? "Continue where you left off" : "Archived CVs"}</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">{view === "active" ? "Open a CV to keep refining it, or create a copy for a new role." : "Restore a CV whenever you need it again."}</p></div>
+            <div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Your CV library</p><h2 className="mt-2 text-2xl font-extrabold">{view === "active" ? "Your CVs" : "Archived CVs"}</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">{view === "active" ? "Open, duplicate, archive, or remove a CV whenever you need." : "Restore a CV whenever you need it again."}</p></div>
             <div className="flex rounded-md border border-border bg-card p-1"><Button size="sm" variant={view === "active" ? "primary" : "text"} onClick={() => setView("active")}>Active</Button><Button size="sm" variant={view === "archived" ? "primary" : "text"} onClick={() => setView("archived")}>Archive</Button></div>
           </div>
           {cvs.length || query || country !== "all" ? <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end"><div className="relative"><Search className="pointer-events-none absolute left-3 top-2.5 text-muted-foreground" size={16} /><Input aria-label="Search CVs" className="pl-9 sm:w-64" placeholder="Search your CVs" value={query} onChange={(event) => setQuery(event.target.value)} /></div><select aria-label="Filter by target country" className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground" value={country} onChange={(event) => setCountry(event.target.value)}><option value="all">All countries</option>{countries.map((name) => <option key={name} value={name}>{name}</option>)}</select></div> : null}
@@ -114,11 +121,17 @@ export function DashboardPage() {
         </section>
       </section>
 
+      <WorkspaceFooter />
+
       <AlertDialog open={Boolean(deleteId)} onOpenChange={(open) => { if (!open) { setDeleteId(null); setConfirmation(""); } }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Permanently remove this CV?</AlertDialogTitle><AlertDialogDescription>This cannot be undone. Type {cvDeleteConfirmation} to confirm.</AlertDialogDescription></AlertDialogHeader><div><Label htmlFor="cv-delete-confirmation">Confirmation</Label><Input id="cv-delete-confirmation" className="mt-2" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="off" /></div><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={confirmation.trim() !== cvDeleteConfirmation || Boolean(busyId)} onClick={(event) => { event.preventDefault(); void permanentlyRemove(); }}>Remove CV</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </main>
   );
 }
 
-function EmptyState({ archived, filtered }: { archived: boolean; filtered: boolean }) { return <div className="mt-8 border-y border-border py-16 text-center"><Archive className="mx-auto text-primary" size={28} /><h3 className="mt-4 text-xl font-extrabold">{archived ? "Your archive is clear." : filtered ? "No CVs match these filters." : "Your first CV starts here."}</h3><p className="mx-auto mt-2 max-w-md leading-7 text-muted-foreground">{archived ? "Archived CVs stay available to restore whenever you need them." : filtered ? "Try a different search or remove a filter to see more CVs." : "Start with a template or a clean page, then make each section your own."}</p>{!archived && !filtered ? <Button className="mt-6" asChild><Link to="/cvs/new"><FilePlus2 size={17} />Create my CV</Link></Button> : null}</div>; }
+function WorkspaceStep({ number, icon, title, copy }: { number: string; icon: React.ReactNode; title: string; copy: string }) { return <div className="grid grid-cols-[2rem_1fr] gap-3 sm:block"><span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-primary">{icon}</span><div className="sm:mt-3"><p className="text-xs font-bold text-primary">{number}</p><h2 className="mt-1 font-bold text-foreground">{title}</h2><p className="mt-1 text-sm leading-6 text-muted-foreground">{copy}</p></div></div>; }
+
+function WorkspaceFooter() { const currentYear = new Date().getUTCFullYear(); const copyrightYears = currentYear === 2026 ? "2026" : `2026 - ${currentYear}`; return <footer className="border-t border-border bg-background"><div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8"><p><Link to="/" className="font-semibold text-primary hover:underline">HurryCV</Link> Copyright © {copyrightYears} All Rights Reserved. Created with <span aria-label="love" role="img">❤️</span> By <a href="https://technicalhimanshu.in/" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">Technical Himanshu</a>.</p><div className="flex flex-wrap gap-x-5 gap-y-2"><Link to="/privacy" className="hover:text-primary">Privacy</Link><Link to="/terms" className="hover:text-primary">Terms</Link><Link to="/contact" className="hover:text-primary">Contact</Link></div></div></footer>; }
+
+function EmptyState({ archived, filtered }: { archived: boolean; filtered: boolean }) { return <div className="mt-8 border-y border-border bg-background px-5 py-14 text-center"><Archive className="mx-auto text-primary" size={28} /><h3 className="mt-4 text-xl font-extrabold">{archived ? "Your archive is clear." : filtered ? "No CVs match these filters." : "Your first CV starts here."}</h3><p className="mx-auto mt-2 max-w-md leading-7 text-muted-foreground">{archived ? "Archived CVs stay available to restore whenever you need them." : filtered ? "Try a different search or remove a filter to see more CVs." : "Select a professional template or start from a clean page, then make every section your own."}</p>{!archived && !filtered ? <div className="mt-6 flex justify-center"><Button asChild><Link to="/templates"><Layers3 size={17} />Choose a template</Link></Button></div> : null}</div>; }
 
 function CVCard({ cv, archived, busy, onDuplicate, onArchive, onDelete }: { cv: CVRow; archived: boolean; busy: boolean; onDuplicate: (id: string) => Promise<void>; onArchive: (id: string, archived: boolean) => void; onDelete: (id: string) => void }) { const template = templates.find((item) => item.slug === cv.selected_template); return <article className="overflow-hidden border border-border bg-card shadow-card"><div className="border-b border-border bg-secondary p-3">{template ? <ResumePreview template={template} compact /> : <div className="grid min-h-48 place-items-center text-sm text-muted-foreground">Template preview unavailable</div>}</div><div className="p-5"><div className="flex items-start justify-between gap-5"><div><p className="text-xs font-bold uppercase tracking-[0.12em] text-primary">{cv.target_country ? `${cv.target_country} · ${cv.resume_convention}` : "Professional CV"}</p><h3 className="mt-2 text-xl font-extrabold text-foreground">{cv.title}</h3><p className="mt-2 text-sm text-muted-foreground">Last updated {new Date(cv.updated_at).toLocaleDateString()}</p></div><span className="shrink-0 text-2xl font-extrabold text-primary">{cv.completion}%</span></div><div className="mt-6"><div className="flex justify-between text-xs font-semibold text-muted-foreground"><span>Completion</span><span>{cv.completion >= 80 ? "Ready to review" : "Keep building"}</span></div><div className="mt-2 h-2 overflow-hidden bg-secondary"><div className="h-full bg-primary transition-all" style={{ width: `${cv.completion}%` }} /></div></div><div className="mt-6 flex flex-wrap gap-2">{!archived ? <Button size="sm" asChild><Link to="/cvs/$cvId/edit" params={{ cvId: cv.id }}>Continue <ArrowRight size={15} /></Link></Button> : null}{!archived ? <Button size="sm" variant="outline" disabled={busy} onClick={() => void onDuplicate(cv.id)}><Copy size={15} />Duplicate</Button> : null}<Button size="sm" variant="text" disabled={busy} onClick={() => void onArchive(cv.id, archived)}>{archived ? <><RotateCcw size={15} />Restore</> : <><Archive size={15} />Archive</>}</Button><Button size="sm" variant="text" disabled={busy} className="text-destructive hover:text-destructive" onClick={() => onDelete(cv.id)}><Trash2 size={15} />Remove</Button></div></div></article>; }
