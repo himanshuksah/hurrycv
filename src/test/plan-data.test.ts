@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { canRequestPremiumUpgrade, normalizePlanKey } from "@/lib/plan-data";
-import { normalizeCurrency, premiumLifetimePrice } from "@/lib/currency-data";
+import { currencyOptions, normalizeCurrency, premiumLifetimePrice } from "@/lib/currency-data";
 
 describe("Free Forever plan access", () => {
   it("assigns Free Forever for unknown plans", () => {
@@ -20,6 +20,8 @@ describe("lifetime Premium currency display", () => {
   it("shows ₹99 in INR and $5 in USD", () => {
     expect(premiumLifetimePrice("INR")).toBe("₹99");
     expect(premiumLifetimePrice("USD")).toBe("$5");
+    expect(currencyOptions.INR.flag).toBe("🇮🇳");
+    expect(currencyOptions.USD.flag).toBe("🇺🇸");
     expect(normalizeCurrency("EUR")).toBe("INR");
   });
 });
