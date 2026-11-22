@@ -55,6 +55,7 @@ export function AdminWorkspace() {
   const [planRequests, setPlanRequests] = useState<PlanRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [accessDenied, setAccessDenied] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const load = async () => {
     setLoading(true);
@@ -62,10 +63,12 @@ export function AdminWorkspace() {
       const [nextDashboard, nextUsers, nextCategories, nextTemplates, nextContent, nextCVs, nextActivity, nextSettings, nextHealth, nextPlanRequests] = await Promise.all([
         fetchDashboard(), fetchUsers({ data: {} }), fetchCategories(), fetchTemplates(), fetchContent(), fetchCVs({ data: {} }), fetchActivity(), fetchSettings(), fetchHealth(), fetchPlanRequests(),
       ]);
-      setDashboard(nextDashboard); setUsers(nextUsers); setCategories(nextCategories); setTemplates(nextTemplates); setContent(nextContent); setCVs(nextCVs); setActivity(nextActivity); setSettings(nextSettings); setHealth(nextHealth); setPlanRequests(nextPlanRequests); setAccessDenied(false);
+      setDashboard(nextDashboard); setUsers(nextUsers); setCategories(nextCategories); setTemplates(nextTemplates); setContent(nextContent); setCVs(nextCVs); setActivity(nextActivity); setSettings(nextSettings); setHealth(nextHealth); setPlanRequests(nextPlanRequests); setAccessDenied(false); setLoadError("");
     } catch (error) {
-      setAccessDenied(true);
-      toast.error(error instanceof Error ? error.message : "Administrator records could not be loaded.");
+      const message = error instanceof Error ? error.message : "Administrator records could not be loaded.";
+      setAccessDenied(message === "Administrator access is required.");
+      setLoadError(message);
+      toast.error(message);
     } finally { setLoading(false); }
   };
 
@@ -74,10 +77,12 @@ export function AdminWorkspace() {
   const SelectedModuleIcon = selectedModule?.icon;
 
   if (accessDenied) return <AccessDenied />;
+  if (loadError) return <AdminLoadError message={loadError} onRetry={() => void load()} />;
   return <main className="min-h-screen bg-secondary"><AppHeader variant="workspace" /><section className="border-b border-border bg-background"><div className="mx-auto max-w-7xl px-5 py-8 lg:px-8"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Administrator console</p><div className="mt-3 flex flex-wrap items-end justify-between gap-5"><div><h1 className="text-3xl font-extrabold sm:text-4xl">Operate HurryCV with control.</h1><p className="mt-2 max-w-2xl leading-7 text-muted-foreground">Manage accounts, pricing plans, templates, content, and settings. Private CV contents stay closed unless you request a logged, short-lived review.</p></div><Button variant="outline" onClick={() => void load()}><LoaderCircle className={loading ? "animate-spin" : ""} size={17} />Refresh</Button></div></div></section><section className="mx-auto grid max-w-7xl gap-6 px-5 py-7 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:px-8"><aside className="min-w-0"><nav className="flex gap-1 overflow-x-auto border-b border-border pb-3 lg:grid lg:border-b-0 lg:pb-0" aria-label="Administration modules">{moduleItems.map((item) => { const Icon = item.icon; return <Button key={item.key} type="button" variant={module === item.key ? "primary" : "text"} className="shrink-0 justify-start" onClick={() => setModule(item.key)}><Icon size={16} />{item.label}</Button>; })}</nav></aside><div className="min-w-0">{loading ? <div className="grid min-h-80 place-items-center text-muted-foreground"><LoaderCircle className="animate-spin" size={26} /></div> : <><div className="mb-6 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-md bg-accent text-primary">{SelectedModuleIcon ? <SelectedModuleIcon size={20} /> : null}</span><div><h2 className="text-xl font-extrabold">{selectedModule?.label}</h2><p className="text-sm text-muted-foreground">Administrator-only operations</p></div></div>{module === "overview" && dashboard ? <Overview dashboard={dashboard} onModule={setModule} /> : null}{module === "users" ? <UsersPanel users={users} onReload={load} /> : null}{module === "plans" ? <PlansPanel users={users} requests={planRequests} onReload={load} /> : null}{module === "templates" ? <TemplatesPanel templates={templates} categories={categories} onReload={load} /> : null}{module === "content" && content ? <ContentPanel content={content} onReload={load} /> : null}{module === "cvs" ? <CVPrivacyPanel cvs={cvs} onReload={load} /> : null}{module === "activity" ? <ActivityPanel records={activity} /> : null}{module === "settings" && settings && health ? <SettingsPanel settings={settings} health={health} onReload={load} /> : null}</>}</div></section></main>;
 }
 
 function AccessDenied() { return <main className="min-h-screen bg-secondary"><AppHeader variant="workspace" /><section className="mx-auto max-w-xl px-5 py-24 text-center"><ShieldAlert className="mx-auto text-destructive" size={36} /><h1 className="mt-5 text-3xl font-extrabold">Administrator access required</h1><p className="mt-3 leading-7 text-muted-foreground">This area is available only to verified HurryCV administrators.</p></section></main>; }
+function AdminLoadError({ message, onRetry }: { message: string; onRetry: () => void }) { return <main className="min-h-screen bg-secondary"><AppHeader variant="workspace" /><section className="mx-auto max-w-xl px-5 py-24 text-center"><ShieldAlert className="mx-auto text-destructive" size={36} /><h1 className="mt-5 text-3xl font-extrabold">Administrator records could not be loaded</h1><p className="mt-3 leading-7 text-muted-foreground">{message}</p><Button className="mt-6" onClick={onRetry}>Try again</Button></section></main>; }
 
 function Overview({ dashboard, onModule }: { dashboard: NonNullable<Awaited<ReturnType<typeof getAdminDashboard>>>; onModule: (module: Module) => void }) {
   const metrics = [["Registered users", dashboard.totalUsers, UsersRound], ["Active users", dashboard.activeUsers, CheckCircle2], ["CVs created", dashboard.totalCVs, FileText], ["CV downloads", dashboard.totalDownloads, BarChart3], ["Uploaded documents", dashboard.totalDocuments, ImagePlus], ["Published templates", dashboard.publishedTemplates, Layers3]] as const;
