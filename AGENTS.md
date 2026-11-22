@@ -46,3 +46,4 @@ use the editor.
 - Keep cross-account administrator actions in authenticated server functions that verify the administrator role before privileged access and write an activity log after each correction or removal.
 - Keep shared CVs private by default; owners may use an opaque public link or an email allowlist verified server-side before a minimal read-only viewer is exposed.
 - Keep the selected template in the owner-scoped CV library DTO so each dashboard card can render the matching layout preview without loading private document contents.
+- Keep distinctive template layouts inside the shared browser-safe preview renderer so cards and full previews always use the same content and structure.

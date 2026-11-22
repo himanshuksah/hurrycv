@@ -72,21 +72,39 @@ export function SectionHeading({ eyebrow, title, copy, centered = false }: { eye
 }
 
 export function ResumePreview({ template, compact = false }: { template: Template; compact?: boolean }) {
+  const previewClassName = `template-sheet template-${template.accent} template-layout-${template.layout} ${compact ? "template-compact" : ""}`;
+
+  if (template.layout === "profile") {
+    return <div className={previewClassName}>
+      <aside className="template-profile-sidebar">
+        <div className="template-profile-photo" />
+        <div className="template-name">Avery Morgan</div>
+        <div className="template-role">Product Designer</div>
+        <div className="template-contact">avery@email.com<br />Portland, OR<br />portfolio.example</div>
+        <div className="template-profile-details"><div className="template-label">SKILLS</div><p className="template-copy">Research<br />Product strategy<br />Design systems</p></div>
+      </aside>
+      <div className="template-profile-main"><div className="template-topline" /><PreviewBody /></div>
+    </div>;
+  }
+
+  if (template.layout === "executive") {
+    return <div className={previewClassName}>
+      <header className="template-executive-header"><div className="template-topline" /><div className="template-name">Avery Morgan</div><div className="template-role">Product Designer</div><div className="template-contact">avery@email.com · Portland, OR · portfolio.example</div></header>
+      <div className="template-executive-body"><PreviewBody /></div>
+    </div>;
+  }
+
   return <div className={`template-sheet template-${template.accent} template-layout-${template.layout} ${compact ? "template-compact" : ""}`}>
     <div className="template-topline" />
     <div className="template-name">Avery Morgan</div>
     <div className="template-role">Product Designer</div>
     <div className="template-contact">avery@email.com · Portland, OR · portfolio.example</div>
-    <div className="template-rule" />
-    <div className="template-label">PROFILE</div>
-    <p className="template-copy">Designing thoughtful digital products with clarity, craft, and measurable impact.</p>
-    <div className="template-label">EXPERIENCE</div>
-    <div className="template-job"><strong>Northstar Studio</strong><span>2022 — Present</span></div>
-    <p className="template-copy">Led product direction across research, systems, and launch-ready interfaces.</p>
-    <div className="template-job"><strong>Common Ground</strong><span>2019 — 2022</span></div>
-    <div className="template-lines"><i /><i /><i /></div>
-    <div className="template-extra"><div className="template-label">EDUCATION</div><div className="template-job"><strong>University of Washington</strong><span>2015 — 2019</span></div><p className="template-copy">B.A. Interaction Design · Seattle, WA</p><div className="template-label">CORE SKILLS</div><div className="template-skills"><span>Product strategy</span><span>Research</span><span>Design systems</span><span>Figma</span></div><div className="template-label">LANGUAGES</div><p className="template-copy">English · Native &nbsp; Spanish · Professional</p><div className="template-label">REFERENCES</div><div className="template-job"><strong>Jordan Lee · Director</strong><span>Available on request</span></div></div>
+    <PreviewBody />
   </div>;
+}
+
+function PreviewBody() {
+  return <><div className="template-rule" /><div className="template-label">PROFILE</div><p className="template-copy">Designing thoughtful digital products with clarity, craft, and measurable impact.</p><div className="template-label">EXPERIENCE</div><div className="template-job"><strong>Northstar Studio</strong><span>2022 — Present</span></div><p className="template-copy">Led product direction across research, systems, and launch-ready interfaces.</p><div className="template-job"><strong>Common Ground</strong><span>2019 — 2022</span></div><div className="template-lines"><i /><i /><i /></div><div className="template-extra"><div className="template-label">EDUCATION</div><div className="template-job"><strong>University of Washington</strong><span>2015 — 2019</span></div><p className="template-copy">B.A. Interaction Design · Seattle, WA</p><div className="template-label">CORE SKILLS</div><div className="template-skills"><span>Product strategy</span><span>Research</span><span>Design systems</span><span>Figma</span></div><div className="template-label">LANGUAGES</div><p className="template-copy">English · Native &nbsp; Spanish · Professional</p><div className="template-label">REFERENCES</div><div className="template-job"><strong>Jordan Lee · Director</strong><span>Available on request</span></div></div></>;
 }
 
 export function TemplateCard({ template }: { template: Template }) {
