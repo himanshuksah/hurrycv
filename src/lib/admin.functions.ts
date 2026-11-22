@@ -60,7 +60,7 @@ export const listAdminUsers = createServerFn({ method: "POST" }).middleware([req
   const supabaseAdmin = await adminClient();
   const [{ data: authData, error: usersError }, { data: profiles, error: profilesError }, { data: roles, error: rolesError }] = await Promise.all([
     supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
-    supabaseAdmin.from("profiles").select("id, display_name, account_status, last_active_at, created_at"),
+    supabaseAdmin.from("profiles").select("id, display_name, account_status, last_active_at, created_at, plan_key, plan_updated_at"),
     supabaseAdmin.from("user_roles").select("user_id, role"),
   ]);
   if (usersError || profilesError || rolesError) throw new Error("User accounts could not be loaded.");
@@ -68,7 +68,7 @@ export const listAdminUsers = createServerFn({ method: "POST" }).middleware([req
   const roleById = new Map((roles ?? []).map((role) => [role.user_id, role.role]));
   return authData.users.map((user) => {
     const profile = profileById.get(user.id);
-    return { id: user.id, email: user.email ?? "", displayName: profile?.display_name ?? "", status: profile?.account_status ?? "active", role: roleById.get(user.id) ?? "user", createdAt: user.created_at, lastSignInAt: user.last_sign_in_at ?? null, lastActiveAt: profile?.last_active_at ?? null };
+    return { id: user.id, email: user.email ?? "", displayName: profile?.display_name ?? "", status: profile?.account_status ?? "active", role: roleById.get(user.id) ?? "user", planKey: profile?.plan_key === "premium" ? "premium" : "free", planUpdatedAt: profile?.plan_updated_at ?? null, createdAt: user.created_at, lastSignInAt: user.last_sign_in_at ?? null, lastActiveAt: profile?.last_active_at ?? null };
   }).filter((user) => (!data.status || user.status === data.status) && (!data.query || `${user.email} ${user.displayName} ${user.role}`.toLocaleLowerCase().includes(data.query)));
 });
 
