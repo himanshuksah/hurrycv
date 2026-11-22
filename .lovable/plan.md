@@ -1,12 +1,12 @@
-# Minimal dashboard and CV walkthrough plan
+# Dashboard refinement plan
 
 ## What will change
-- Reduce the dashboard to a focused start action and an uncluttered CV library.
-- Add a direct remove option to each CV, protected by the existing typed confirmation step.
-- Keep archive, restore, and duplicate actions available without competing with the primary edit action.
-- Complete one full CV and verify its PDF download after the user supplies the actual details to use.
+- Refine the dashboard’s opening area into a calmer, more balanced workspace entry point.
+- Make the empty library state more useful with clear next actions and less unused space.
+- Keep active and archived CV management easy to scan without adding visual clutter.
+- Add a compact workspace footer credit section with the required HurryCV and Technical Himanshu attribution.
 
 ## Technical details
-- Refine the existing signed-in dashboard component while retaining its owner-only server actions.
-- Reuse the current confirmation dialog and PDF workflow; no changes to CV ownership or data access.
-- Check the signed-in dashboard and complete the selected template, editing, and PDF flow with the supplied CV details.
+- Update the signed-in dashboard presentation only; CV actions and owner-only data handling remain unchanged.
+- Reuse existing semantic styling tokens and shared navigation.
+- Verify the signed-in dashboard on desktop and mobile after the refresh.
