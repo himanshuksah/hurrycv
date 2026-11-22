@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { blankDocument, cvCompletion, cvDeleteConfirmation, isCVDeletionConfirmed, readDocument } from "@/lib/cv-data";
+import { blankDocument, cvCompletion, cvDeleteConfirmation, isCVDeletionConfirmed, isShareToken, readDocument } from "@/lib/cv-data";
+import { isShareEmail, normalizeShareEmail } from "@/lib/cv-sharing-data";
 
 describe("CV completion", () => {
   it("reports 0 for a blank CV", () => {
@@ -33,5 +34,20 @@ describe("CV removal confirmation", () => {
   it("requires the exact permanent removal phrase", () => {
     expect(isCVDeletionConfirmed(cvDeleteConfirmation)).toBe(true);
     expect(isCVDeletionConfirmed("delete cv")).toBe(false);
+  });
+});
+
+describe("public CV sharing", () => {
+  it("accepts an opaque UUID share token", () => {
+    expect(isShareToken("fa204d13-9d68-476e-9c9d-5594ee3dc0ae")).toBe(true);
+  });
+
+  it("rejects an internal CV id or malformed visitor token", () => {
+    expect(isShareToken("example-cv")).toBe(false);
+  });
+
+  it("normalizes a recipient email before granting email-only access", () => {
+    expect(normalizeShareEmail("  Hiring.Manager@Example.com ")).toBe("hiring.manager@example.com");
+    expect(isShareEmail("hiring.manager@example.com")).toBe(true);
   });
 });

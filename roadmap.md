@@ -13,3 +13,4 @@
 - [x] Phase 6 — private resume import, confidence review, and selective CV merge
 - [x] Phase 7 — administration: administrator CV and resume import review, correction, removal, and activity history
 - [ ] Phase 8 — production hardening and Hostinger handoff
+- [x] Phase 9 — owner-controlled public CV viewer, matching PDF download, and email-specific access

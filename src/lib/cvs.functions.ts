@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { asJson, blankDocument, cvCompletion, isCVDeletionConfirmed, readDocument, readSuggestions, type CVDocument, type SuggestionSet } from "@/lib/cv-data";
+import { isShareEmail, normalizeShareEmail } from "@/lib/cv-sharing-data";
 import { templates } from "@/lib/template-data";
 
 const text = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -26,7 +27,7 @@ export const createCV = createServerFn({ method: "POST" }).middleware([requireSu
 
 export const getCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: cvId(input.id) })).handler(async ({ data, context }) => {
   if (!data.id) throw new Error("This CV is unavailable.");
-  const { data: saved, error } = await context.supabase.from("cvs").select("id, title, document, completion, selected_template, target_country, resume_convention, updated_at").eq("id", data.id).is("archived_at", null).maybeSingle();
+  const { data: saved, error } = await context.supabase.from("cvs").select("id, title, document, completion, selected_template, target_country, resume_convention, is_public, share_token, updated_at").eq("id", data.id).is("archived_at", null).maybeSingle();
   if (error || !saved) throw new Error("This CV is unavailable.");
   return { ...saved, document: readDocument(saved.document) };
 });
@@ -72,6 +73,44 @@ export const deleteCV = createServerFn({ method: "POST" }).middleware([requireSu
   return { ok: true };
 });
 
+export const publishCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: cvId(input.id) })).handler(async ({ data, context }) => {
+  if (!data.id) throw new Error("This CV is unavailable.");
+  const { data: saved, error } = await context.supabase.from("cvs").update({ is_public: true }).eq("id", data.id).is("archived_at", null).select("is_public, share_token").maybeSingle();
+  if (error || !saved) throw new Error("This CV could not be shared.");
+  return saved;
+});
+
+export const unpublishCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: cvId(input.id) })).handler(async ({ data, context }) => {
+  if (!data.id) throw new Error("This CV is unavailable.");
+  const { data: saved, error } = await context.supabase.from("cvs").update({ is_public: false }).eq("id", data.id).is("archived_at", null).select("is_public, share_token").maybeSingle();
+  if (error || !saved) throw new Error("This CV could not be made private.");
+  return saved;
+});
+
+export const listCVShareRecipients = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { cvId: unknown }) => ({ cvId: cvId(input.cvId) })).handler(async ({ data, context }) => {
+  if (!data.cvId) throw new Error("This CV is unavailable.");
+  const { data: recipients, error } = await context.supabase.from("cv_share_recipients").select("id, recipient_email, created_at").eq("cv_id", data.cvId).order("created_at", { ascending: true });
+  if (error) throw new Error("Your shared access list could not be loaded.");
+  return recipients;
+});
+
+export const addCVShareRecipient = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { cvId: unknown; email: unknown }) => ({ cvId: cvId(input.cvId), email: normalizeShareEmail(input.email) })).handler(async ({ data, context }) => {
+  if (!data.cvId || !isShareEmail(data.email)) throw new Error("Enter a valid email address.");
+  const { data: cv, error: cvError } = await context.supabase.from("cvs").select("id").eq("id", data.cvId).is("archived_at", null).maybeSingle();
+  if (cvError || !cv) throw new Error("This CV is unavailable.");
+  const { data: recipient, error } = await context.supabase.from("cv_share_recipients").insert({ cv_id: data.cvId, owner_id: context.userId, recipient_email: data.email }).select("id, recipient_email, created_at").single();
+  if (error?.code === "23505") throw new Error("This email already has access.");
+  if (error || !recipient) throw new Error("This email could not be given access.");
+  return recipient;
+});
+
+export const removeCVShareRecipient = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: cvId(input.id) })).handler(async ({ data, context }) => {
+  if (!data.id) throw new Error("This shared access entry is unavailable.");
+  const { error } = await context.supabase.from("cv_share_recipients").delete().eq("id", data.id);
+  if (error) throw new Error("This email could not be removed.");
+  return { ok: true };
+});
+
 export const listSuggestions = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { cvId: unknown }) => ({ cvId: cvId(input.cvId) })).handler(async ({ data, context }) => {
   if (!data.cvId) throw new Error("Suggestions are unavailable.");
   const { data: rows, error } = await context.supabase.from("cv_ai_suggestions").select("id, job_description, suggestions, created_at").eq("cv_id", data.cvId).order("created_at", { ascending: false }).limit(1);
@@ -98,5 +137,6 @@ export const saveSuggestions = createServerFn({ method: "POST" }).middleware([re
   return { ok: true };
 });
 
-export type CVRecord = { id: string; title: string; document: CVDocument; completion: number; selected_template: string; target_country: string; resume_convention: string; updated_at: string };
+export type CVRecord = { id: string; title: string; document: CVDocument; completion: number; selected_template: string; target_country: string; resume_convention: string; is_public: boolean; share_token: string; updated_at: string };
 export type StoredSuggestions = { id: string; job_description: string; suggestions: SuggestionSet; created_at: string };
+export type CVShareRecipient = { id: string; recipient_email: string; created_at: string };

@@ -26,6 +26,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as CvShareTokenRouteImport } from './routes/cv.$shareToken'
 import { Route as TemplatesSlugRouteImport } from './routes/templates.$slug'
 import { Route as AuthenticatedCvsNewRouteImport } from './routes/_authenticated/cvs.new'
 import { Route as AuthenticatedCvsCvIdEditRouteImport } from './routes/_authenticated/cvs.$cvId.edit'
@@ -114,6 +115,11 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const CvShareTokenRoute = CvShareTokenRouteImport.update({
+  id: '/cv/$shareToken',
+  path: '/cv/$shareToken',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TemplatesSlugRoute = TemplatesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/cv/$shareToken': typeof CvShareTokenRoute
   '/templates/$slug': typeof TemplatesSlugRoute
   '/cvs/new': typeof AuthenticatedCvsNewRoute
   '/cvs/$cvId/edit': typeof AuthenticatedCvsCvIdEditRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/cv/$shareToken': typeof CvShareTokenRoute
   '/templates/$slug': typeof TemplatesSlugRoute
   '/cvs/new': typeof AuthenticatedCvsNewRoute
   '/cvs/$cvId/edit': typeof AuthenticatedCvsCvIdEditRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/cv/$shareToken': typeof CvShareTokenRoute
   '/templates/$slug': typeof TemplatesSlugRoute
   '/_authenticated/cvs/new': typeof AuthenticatedCvsNewRoute
   '/_authenticated/cvs/$cvId/edit': typeof AuthenticatedCvsCvIdEditRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/dashboard'
     | '/settings'
+    | '/cv/$shareToken'
     | '/templates/$slug'
     | '/cvs/new'
     | '/cvs/$cvId/edit'
@@ -236,6 +246,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/dashboard'
     | '/settings'
+    | '/cv/$shareToken'
     | '/templates/$slug'
     | '/cvs/new'
     | '/cvs/$cvId/edit'
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/_authenticated/settings'
+    | '/cv/$shareToken'
     | '/templates/$slug'
     | '/_authenticated/cvs/new'
     | '/_authenticated/cvs/$cvId/edit'
@@ -278,6 +290,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TemplatesRoute: typeof TemplatesRouteWithChildren
   TermsRoute: typeof TermsRoute
+  CvShareTokenRoute: typeof CvShareTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -401,6 +414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/cv/$shareToken': {
+      id: '/cv/$shareToken'
+      path: '/cv/$shareToken'
+      fullPath: '/cv/$shareToken'
+      preLoaderRoute: typeof CvShareTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/templates/$slug': {
       id: '/templates/$slug'
       path: '/$slug'
@@ -471,6 +491,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TemplatesRoute: TemplatesRouteWithChildren,
   TermsRoute: TermsRoute,
+  CvShareTokenRoute: CvShareTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

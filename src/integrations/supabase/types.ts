@@ -112,6 +112,38 @@ export type Database = {
           },
         ]
       }
+      cv_share_recipients: {
+        Row: {
+          created_at: string
+          cv_id: string
+          id: string
+          owner_id: string
+          recipient_email: string
+        }
+        Insert: {
+          created_at?: string
+          cv_id: string
+          id?: string
+          owner_id: string
+          recipient_email: string
+        }
+        Update: {
+          created_at?: string
+          cv_id?: string
+          id?: string
+          owner_id?: string
+          recipient_email?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cv_share_recipients_cv_id_fkey"
+            columns: ["cv_id"]
+            isOneToOne: false
+            referencedRelation: "cvs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cvs: {
         Row: {
           archived_at: string | null
@@ -119,9 +151,11 @@ export type Database = {
           created_at: string
           document: Json
           id: string
+          is_public: boolean
           owner_id: string
           resume_convention: string
           selected_template: string
+          share_token: string
           target_country: string
           title: string
           updated_at: string
@@ -132,9 +166,11 @@ export type Database = {
           created_at?: string
           document?: Json
           id?: string
+          is_public?: boolean
           owner_id: string
           resume_convention?: string
           selected_template?: string
+          share_token?: string
           target_country?: string
           title?: string
           updated_at?: string
@@ -145,9 +181,11 @@ export type Database = {
           created_at?: string
           document?: Json
           id?: string
+          is_public?: boolean
           owner_id?: string
           resume_convention?: string
           selected_template?: string
+          share_token?: string
           target_country?: string
           title?: string
           updated_at?: string

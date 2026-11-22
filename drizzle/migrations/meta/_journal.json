@@ -50,6 +50,20 @@
       "when": 1795276314421,
       "tag": "0006_create_admin_activity_logs",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795321314788,
+      "tag": "0007_add_public_cv_sharing",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795321444853,
+      "tag": "0008_add_cv_email_share_recipients",
+      "breakpoints": true
     }
   ]
 }

@@ -28,6 +28,7 @@ describe("App routing", () => {
       "/settings",
       "/cvs/new",
       "/cvs/example-cv/edit",
+      "/cv/fa204d13-9d68-476e-9c9d-5594ee3dc0ae",
       "/sitemap.xml",
     ].forEach((path) => {
       const matches = router.matchRoutes(path);
