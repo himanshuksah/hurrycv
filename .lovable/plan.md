@@ -3,7 +3,7 @@
 ## What will change
 - Make the workspace account control a true circular avatar button with a clear default person icon when no photo is available.
 - Replace the typed deletion phrase with a short permanent-deletion warning and two choices: **Keep CV** and **Delete CV**.
-- Rebuild the CV editing page into a full-width three-column workspace on desktop:
+- Rebuild the CV editing page into a desktop three-column workspace and a mobile editor-first workspace with the full live preview underneath and a hidden CV-section picker opened from the header menu:
   - left: compact CV-section navigator with completion check marks;
   - center: the active section’s clean, compact editing form;
   - right: a stable full CV preview sized for readable review.
