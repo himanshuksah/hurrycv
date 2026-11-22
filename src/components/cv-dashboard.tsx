@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Archive, ArrowRight, Copy, FilePlus2, FileText, LoaderCircle, RotateCcw, Search, Sparkles, Trash2 } from "lucide-react";
+import { Archive, ArrowRight, CheckCircle2, Copy, FilePlus2, FileText, LoaderCircle, RotateCcw, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { WorkspaceHeader } from "@/components/cv-workspace";
-import { ResumePreview, TemplateCard } from "@/components/public-site";
+import { ResumePreview } from "@/components/public-site";
 import { cvDeleteConfirmation } from "@/lib/cv-data";
 import { archiveCV, deleteCV, duplicateCV, listCVs, restoreCV } from "@/lib/cvs.functions";
 import { templates } from "@/lib/template-data";
@@ -48,7 +48,6 @@ export function DashboardPage() {
 
   const countries = useMemo(() => [...new Set(cvs.map((cv) => cv.target_country).filter(Boolean))].sort(), [cvs]);
   const shown = cvs.filter((cv) => (country === "all" || cv.target_country === country) && `${cv.title} ${cv.target_country}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
-  const average = cvs.length ? Math.round(cvs.reduce((total, cv) => total + cv.completion, 0) / cvs.length) : 0;
   const ready = cvs.filter((cv) => cv.completion >= 80).length;
 
   async function duplicate(id: string) {
@@ -97,31 +96,34 @@ export function DashboardPage() {
     <main className="min-h-screen bg-secondary">
       <WorkspaceHeader />
       <section className="border-b border-border bg-background">
-        <div className="border-b border-border bg-secondary"><div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 text-sm text-muted-foreground lg:px-8"><Sparkles size={16} className="text-primary" /><span>Keep your CV current for every opportunity. Your changes save automatically.</span></div></div>
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 lg:grid-cols-[1.25fr_0.75fr] lg:px-8 lg:py-14">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 text-sm text-muted-foreground lg:px-8"><CheckCircle2 size={16} className="text-primary" /><span>Your changes are saved automatically.</span></div>
+        <div className="mx-auto grid max-w-7xl gap-8 border-t border-border px-5 py-10 lg:grid-cols-[1.25fr_0.75fr] lg:px-8 lg:py-12">
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">CV builder</p>
-            <h1 className="mt-3 max-w-2xl text-4xl font-extrabold tracking-normal sm:text-5xl">Create a CV that feels ready to send.</h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">Start from a polished template or a clean page, then tailor every section for the role you want.</p>
-            <div className="mt-7 flex flex-wrap gap-3"><Button asChild size="large"><Link to="/cvs/new"><FilePlus2 size={18} />Create a CV</Link></Button><Button asChild size="large" variant="secondary"><Link to="/templates">Browse templates <ArrowRight size={18} /></Link></Button></div>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Your CV workspace</p>
+            <h1 className="mt-3 max-w-2xl text-4xl font-extrabold tracking-normal sm:text-5xl">Build your next CV with confidence.</h1>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">Choose a professional template, add your experience, and keep every version organised here.</p>
+            <div className="mt-7 flex flex-wrap gap-3"><Button asChild size="large"><Link to="/templates"><FileText size={18} />Choose a template</Link></Button><Button asChild size="large" variant="secondary"><Link to="/cvs/new"><FilePlus2 size={18} />Start blank</Link></Button></div>
           </div>
-          <div className="grid content-start gap-3 sm:grid-cols-3 lg:grid-cols-1">
-            <Metric label={view === "active" ? "Active CVs" : "Archived CVs"} value={cvs.length} icon={<FileText size={19} />} />
-            <Metric label="Average completion" value={`${average}%`} icon={<Sparkles size={19} />} />
-            <Metric label="Ready to send" value={ready} icon={<ArrowRight size={19} />} />
+          <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <Metric label={view === "active" ? "CVs in progress" : "Archived CVs"} value={cvs.length} icon={<FileText size={19} />} />
+            <Metric label="Ready to review" value={ready} icon={<CheckCircle2 size={19} />} />
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-12">
-        {view === "active" ? <section className="border-b border-border pb-10"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Start here</p><h2 className="mt-2 text-2xl font-extrabold">Choose a template or begin with a blank CV.</h2><p className="mt-2 max-w-2xl leading-7 text-muted-foreground">Your content stays editable, so you can change direction whenever you need.</p></div><Button asChild variant="text"><Link to="/templates">See all templates <ArrowRight size={16} /></Link></Button></div><div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"><Button asChild variant="secondary" className="h-auto min-h-72 justify-center border-dashed bg-card p-6 text-center hover:bg-accent"><Link to="/cvs/new"><span className="grid justify-items-center"><span className="grid h-12 w-12 place-items-center rounded-full bg-accent text-primary"><FilePlus2 size={23} /></span><span className="mt-5 font-extrabold">Create blank CV</span><span className="mt-2 text-sm font-normal leading-6 text-muted-foreground">Start with your own structure.</span></span></Link></Button>{templates.slice(0, 3).map((template) => <TemplateCard template={template} key={template.slug} />)}</div></section> : null}
-        <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-end">
-          <div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Your library</p><h2 className="mt-2 text-2xl font-extrabold">{view === "active" ? "Your CVs" : "Archived CVs"}</h2></div>
-          <div className="flex flex-wrap gap-2"><Button size="sm" variant={view === "active" ? "secondary" : "text"} onClick={() => setView("active")}>Active</Button><Button size="sm" variant={view === "archived" ? "secondary" : "text"} onClick={() => setView("archived")}>Archive</Button></div>
-        </div>
-        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end"><div className="relative"><Search className="pointer-events-none absolute left-3 top-2.5 text-muted-foreground" size={16} /><Input aria-label="Search CVs" className="pl-9 sm:w-64" placeholder="Search your CVs" value={query} onChange={(event) => setQuery(event.target.value)} /></div><select aria-label="Filter by target country" className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground" value={country} onChange={(event) => setCountry(event.target.value)}><option value="all">All countries</option>{countries.map((name) => <option key={name} value={name}>{name}</option>)}</select></div>
+        <section className="border-b border-border pb-10">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center"><div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Start a new CV</p><h2 className="mt-2 text-2xl font-extrabold">A clear format makes it easier to begin.</h2><p className="mt-2 max-w-2xl leading-7 text-muted-foreground">Select a template first, or start from a clean page if you already know the structure you need.</p></div><div className="flex shrink-0 flex-wrap gap-2"><Button asChild variant="secondary"><Link to="/templates">View templates <ArrowRight size={16} /></Link></Button><Button asChild><Link to="/cvs/new"><FilePlus2 size={16} />Blank CV</Link></Button></div></div>
+        </section>
 
-        {loading ? <div className="mt-10 flex items-center gap-3 text-muted-foreground"><LoaderCircle className="animate-spin" size={20} />Loading your CVs…</div> : shown.length ? <div className="mt-7 grid gap-4 lg:grid-cols-2">{shown.map((cv) => <CVCard key={cv.id} cv={cv} archived={view === "archived"} busy={busyId === cv.id} onDuplicate={duplicate} onArchive={changeArchive} onDelete={(id) => { setDeleteId(id); setConfirmation(""); }} />)}</div> : <EmptyState archived={view === "archived"} filtered={Boolean(query || country !== "all")} />}
+        <section className="pt-10">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Your CV library</p><h2 className="mt-2 text-2xl font-extrabold">{view === "active" ? "Continue where you left off" : "Archived CVs"}</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">{view === "active" ? "Open a CV to keep refining it, or create a copy for a new role." : "Restore a CV whenever you need it again."}</p></div>
+            <div className="flex rounded-md border border-border bg-card p-1"><Button size="sm" variant={view === "active" ? "primary" : "text"} onClick={() => setView("active")}>Active</Button><Button size="sm" variant={view === "archived" ? "primary" : "text"} onClick={() => setView("archived")}>Archive</Button></div>
+          </div>
+          {cvs.length || query || country !== "all" ? <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end"><div className="relative"><Search className="pointer-events-none absolute left-3 top-2.5 text-muted-foreground" size={16} /><Input aria-label="Search CVs" className="pl-9 sm:w-64" placeholder="Search your CVs" value={query} onChange={(event) => setQuery(event.target.value)} /></div><select aria-label="Filter by target country" className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground" value={country} onChange={(event) => setCountry(event.target.value)}><option value="all">All countries</option>{countries.map((name) => <option key={name} value={name}>{name}</option>)}</select></div> : null}
+          {loading ? <div className="mt-10 flex items-center gap-3 text-muted-foreground"><LoaderCircle className="animate-spin" size={20} />Loading your CVs…</div> : shown.length ? <div className="mt-7 grid gap-4 lg:grid-cols-2">{shown.map((cv) => <CVCard key={cv.id} cv={cv} archived={view === "archived"} busy={busyId === cv.id} onDuplicate={duplicate} onArchive={changeArchive} onDelete={(id) => { setDeleteId(id); setConfirmation(""); }} />)}</div> : <EmptyState archived={view === "archived"} filtered={Boolean(query || country !== "all")} />}
+        </section>
       </section>
 
       <AlertDialog open={Boolean(deleteId)} onOpenChange={(open) => { if (!open) { setDeleteId(null); setConfirmation(""); } }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Permanently remove this CV?</AlertDialogTitle><AlertDialogDescription>This cannot be undone. Type {cvDeleteConfirmation} to confirm.</AlertDialogDescription></AlertDialogHeader><div><Label htmlFor="cv-delete-confirmation">Confirmation</Label><Input id="cv-delete-confirmation" className="mt-2" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="off" /></div><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={confirmation.trim() !== cvDeleteConfirmation || Boolean(busyId)} onClick={(event) => { event.preventDefault(); void permanentlyRemove(); }}>Remove CV</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
