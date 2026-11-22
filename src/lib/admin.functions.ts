@@ -97,8 +97,11 @@ export const updateAdminMembership = createServerFn({ method: "POST" }).middlewa
   await assertAdministrator(context);
   if (!data.id) throw new Error("Choose an account first.");
   const supabaseAdmin = await adminClient();
-  const { error } = await supabaseAdmin.from("profiles").upsert({ id: data.id, plan_key: data.plan, plan_updated_at: new Date().toISOString() }, { onConflict: "id" });
+  const reviewedAt = new Date().toISOString();
+  const { error } = await supabaseAdmin.from("profiles").upsert({ id: data.id, plan_key: data.plan, plan_updated_at: reviewedAt }, { onConflict: "id" });
   if (error) throw new Error("This membership plan could not be updated.");
+  const { error: pendingRequestError } = await supabaseAdmin.from("plan_upgrade_requests").update({ status: data.plan === "premium" ? "approved" : "rejected", reviewed_by: context.userId, reviewed_at: reviewedAt, updated_at: reviewedAt }).eq("owner_id", data.id).eq("status", "pending");
+  if (pendingRequestError) throw new Error("The related upgrade request could not be updated.");
   await recordActivity(context.userId, data.plan === "premium" ? "assigned" : "revoked", "membership_plan", data.id, { plan: data.plan });
   return { ok: true };
 });
