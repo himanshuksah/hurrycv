@@ -20,3 +20,4 @@
 - [x] Public information pages — complete templates, features, how-it-works, and FAQ experiences
 - [x] Company, support, and legal pages — complete About, Contact, Privacy, Terms, and Refund & Return experiences
 - [x] CV editor refinement — desktop three-column editor, mobile section picker, completed-section indicators, and readable live preview
+- [ ] CV library and editor refinement — status filters, aligned actions, mobile section menu, full preview, and A4 PDF output
