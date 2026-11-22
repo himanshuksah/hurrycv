@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blankDocument, cvCompletion, cvDeleteConfirmation, isCVDeletionConfirmed, isShareToken, readDocument } from "@/lib/cv-data";
+import { blankDocument, cvCompletion, isSectionComplete, isShareToken, readDocument } from "@/lib/cv-data";
 import { isShareEmail, normalizeShareEmail } from "@/lib/cv-sharing-data";
 
 describe("CV completion", () => {
@@ -30,10 +30,14 @@ describe("international CV data", () => {
   });
 });
 
-describe("CV removal confirmation", () => {
-  it("requires the exact permanent removal phrase", () => {
-    expect(isCVDeletionConfirmed(cvDeleteConfirmation)).toBe(true);
-    expect(isCVDeletionConfirmed("delete cv")).toBe(false);
+describe("CV section completion", () => {
+  it("marks personal details complete only when a name and contact method are provided", () => {
+    const document = blankDocument();
+    document.personal.fullName = "Asha Patel";
+    expect(isSectionComplete(document, "personal")).toBe(false);
+
+    document.personal.email = "asha@example.com";
+    expect(isSectionComplete(document, "personal")).toBe(true);
   });
 });
 

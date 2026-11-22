@@ -269,8 +269,9 @@
 .cv-layout-executive .cv-executive-header .text-primary, .cv-layout-executive .cv-executive-header .text-muted-foreground { color: color-mix(in oklab, var(--color-primary-foreground) 82%, transparent); }
 .cv-layout-executive .cv-document-section { margin-left: 2.5rem; margin-right: 2.5rem; }
 .cv-layout-profile { display: grid; grid-template-columns: minmax(10rem, 30%) minmax(0, 1fr); align-content: start; padding: 0; overflow: hidden; }
-.cv-layout-profile .cv-profile-header { grid-column: 1; grid-row: 1 / span 99; min-height: 100%; border-bottom: 0; background: var(--color-secondary); padding: 2rem 1.25rem; }
+.cv-layout-profile .cv-profile-header { grid-column: 1; grid-row: 1 / span 99; min-width: 0; min-height: 100%; overflow: hidden; border-bottom: 0; background: var(--color-secondary); padding: 2rem 1.25rem; }
 .cv-layout-profile .cv-profile-header img { margin-inline: auto; border-radius: 999px; }
+.cv-layout-profile .cv-profile-header .text-muted-foreground { overflow-wrap: anywhere; }
 .cv-layout-profile .cv-document-section { grid-column: 2; margin-left: 0; margin-right: 1.75rem; }
 .cv-layout-profile .cv-document-section:first-of-type { margin-top: 2rem; }
 .cv-layout-monochrome { border-top-color: var(--color-foreground); }

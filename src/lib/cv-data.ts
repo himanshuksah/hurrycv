@@ -124,6 +124,23 @@ export function cvCompletion(document: CVDocument): number {
   return Math.round((checks.filter(Boolean).length / checks.length) * 100);
 }
 
+export function isSectionComplete(document: CVDocument, section: CVSectionKey): boolean {
+  if (section === "personal") return Boolean(document.personal.fullName.trim() && (document.personal.email.trim() || document.personal.phone.trim()));
+  if (section === "summary") return Boolean(document.summary.trim());
+  if (section === "experience") return document.experience.some((item) => item.role.trim() || item.company.trim());
+  if (section === "education") return document.education.some((item) => item.school.trim() || item.qualification.trim());
+  if (section === "skills") return document.skills.length > 0;
+  if (section === "projects") return document.projects.some((item) => item.name.trim() || item.details.trim());
+  if (section === "certifications") return document.certifications.some((item) => item.name.trim());
+  if (section === "languages") return document.languages.some((item) => item.name.trim());
+  if (section === "awards") return document.awards.some((item) => item.title.trim());
+  if (section === "volunteering") return document.volunteering.some((item) => item.role.trim() || item.organization.trim());
+  if (section === "publications") return document.publications.some((item) => item.title.trim());
+  if (section === "references") return document.references.some((item) => item.name.trim());
+  if (section === "interests") return document.interests.length > 0;
+  return document.customSections.some((item) => item.title.trim() || item.entries.length > 0);
+}
+
 export function asJson(value: unknown): Json {
   return value as Json;
 }

@@ -8,10 +8,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { WorkspaceHeader } from "@/components/cv-workspace";
 import { ResumePreview } from "@/components/public-site";
-import { cvDeleteConfirmation } from "@/lib/cv-data";
 import { addCVShareRecipient, archiveCV, deleteCV, duplicateCV, listCVShareRecipients, listCVs, publishCV, removeCVShareRecipient, restoreCV, unpublishCV, type CVShareRecipient } from "@/lib/cvs.functions";
 import { templates } from "@/lib/template-data";
 
@@ -32,7 +30,6 @@ export function DashboardPage() {
   const [country, setCountry] = useState("all");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [confirmation, setConfirmation] = useState("");
   const featuredTemplate = templates.find((template) => template.slug === "atlas");
 
   const load = async (nextView = view) => {
@@ -80,9 +77,8 @@ export function DashboardPage() {
     if (!deleteId) return;
     setBusyId(deleteId);
     try {
-      await remove({ data: { id: deleteId, confirmation } });
+      await remove({ data: { id: deleteId } });
       setDeleteId(null);
-      setConfirmation("");
       toast.success("CV permanently removed.");
       await load();
     } catch (error) {
@@ -121,13 +117,13 @@ export function DashboardPage() {
             <div className="flex rounded-md border border-border bg-card p-1"><Button size="sm" variant={view === "active" ? "primary" : "text"} onClick={() => setView("active")}>Drafts</Button><Button size="sm" variant={view === "archived" ? "primary" : "text"} onClick={() => setView("archived")}>Archive</Button></div>
           </div>
           {cvs.length || query || country !== "all" ? <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end"><div className="relative"><Search className="pointer-events-none absolute left-3 top-2.5 text-muted-foreground" size={16} /><Input aria-label="Search CVs" className="pl-9 sm:w-64" placeholder="Search your CVs" value={query} onChange={(event) => setQuery(event.target.value)} /></div><select aria-label="Filter by target country" className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground" value={country} onChange={(event) => setCountry(event.target.value)}><option value="all">All countries</option>{countries.map((name) => <option key={name} value={name}>{name}</option>)}</select></div> : null}
-          {loading ? <div className="mt-10 flex items-center gap-3 text-muted-foreground"><LoaderCircle className="animate-spin" size={20} />Loading your CVs…</div> : shown.length ? <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{shown.map((cv) => <CVCard key={cv.id} cv={cv} archived={view === "archived"} busy={busyId === cv.id} onDuplicate={duplicate} onArchive={changeArchive} onDelete={(id) => { setDeleteId(id); setConfirmation(""); }} />)}</div> : <EmptyState archived={view === "archived"} filtered={Boolean(query || country !== "all")} />}
+          {loading ? <div className="mt-10 flex items-center gap-3 text-muted-foreground"><LoaderCircle className="animate-spin" size={20} />Loading your CVs…</div> : shown.length ? <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{shown.map((cv) => <CVCard key={cv.id} cv={cv} archived={view === "archived"} busy={busyId === cv.id} onDuplicate={duplicate} onArchive={changeArchive} onDelete={setDeleteId} />)}</div> : <EmptyState archived={view === "archived"} filtered={Boolean(query || country !== "all")} />}
         </section>
       </section>
 
       <WorkspaceFooter />
 
-      <AlertDialog open={Boolean(deleteId)} onOpenChange={(open) => { if (!open) { setDeleteId(null); setConfirmation(""); } }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Permanently remove this CV?</AlertDialogTitle><AlertDialogDescription>This cannot be undone. Type {cvDeleteConfirmation} to confirm.</AlertDialogDescription></AlertDialogHeader><div><Label htmlFor="cv-delete-confirmation">Confirmation</Label><Input id="cv-delete-confirmation" className="mt-2" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} autoComplete="off" /></div><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={confirmation.trim() !== cvDeleteConfirmation || Boolean(busyId)} onClick={(event) => { event.preventDefault(); void permanentlyRemove(); }}>Remove CV</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={Boolean(deleteId)} onOpenChange={(open) => { if (!open) setDeleteId(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete this CV permanently?</AlertDialogTitle><AlertDialogDescription>This CV will be permanently deleted and cannot be restored.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Keep CV</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" disabled={Boolean(busyId)} onClick={(event) => { event.preventDefault(); void permanentlyRemove(); }}>Delete CV</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </main>
   );
 }

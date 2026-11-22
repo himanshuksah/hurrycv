@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { asJson, blankDocument, cvCompletion, isCVDeletionConfirmed, readDocument, readSuggestions, type CVDocument, type SuggestionSet } from "@/lib/cv-data";
+import { asJson, blankDocument, cvCompletion, readDocument, readSuggestions, type CVDocument, type SuggestionSet } from "@/lib/cv-data";
 import { isShareEmail, normalizeShareEmail } from "@/lib/cv-sharing-data";
 import { templates } from "@/lib/template-data";
 
@@ -66,8 +66,8 @@ export const restoreCV = createServerFn({ method: "POST" }).middleware([requireS
   return { ok: true };
 });
 
-export const deleteCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown; confirmation: unknown }) => ({ id: cvId(input.id), confirmed: isCVDeletionConfirmed(input.confirmation) })).handler(async ({ data, context }) => {
-  if (!data.id || !data.confirmed) throw new Error("Type DELETE CV exactly to permanently remove this CV.");
+export const deleteCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: cvId(input.id) })).handler(async ({ data, context }) => {
+  if (!data.id) throw new Error("This CV is unavailable.");
   const { error } = await context.supabase.from("cvs").delete().eq("id", data.id);
   if (error) throw new Error("Your CV could not be removed.");
   return { ok: true };
