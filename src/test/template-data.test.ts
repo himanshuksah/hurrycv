@@ -4,7 +4,13 @@ import { templates } from "@/lib/template-data";
 
 describe("HurryCV template library", () => {
   it("includes the expanded shared selection for the gallery and CV builder", () => {
-    expect(templates).toHaveLength(32);
-    expect(templates.map((template) => template.slug)).toEqual(expect.arrayContaining(["atlas", "crest", "folio", "ledger", "stride", "sage", "summit", "smart", "classy", "sharp", "bubbles", "ladder", "white", "imessage", "puddle"]));
+    expect(templates).toHaveLength(20);
+    expect(templates.map((template) => template.slug)).toEqual(expect.arrayContaining(["atlas", "crest", "folio", "ledger", "sage", "smart", "imessage", "puddle"]));
+  });
+
+  it("does not list the same visual template design more than once", () => {
+    const visualSignatures = templates.map((template) => `${template.layout}:${template.accent}`);
+
+    expect(new Set(visualSignatures)).toHaveLength(templates.length);
   });
 });
