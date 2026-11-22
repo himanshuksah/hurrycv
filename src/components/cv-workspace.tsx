@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cvCompletion, type CVDocument, type CVSuggestion, type SuggestionSet } from "@/lib/cv-data";
 import { createCV, generateSuggestions, getCV, listCVs, listSuggestions, saveCV, saveSuggestions, type CVRecord, type StoredSuggestions } from "@/lib/cvs.functions";
+import { templates } from "@/lib/template-data";
 
 type SaveState = "saved" | "saving" | "retrying" | "failed";
 export type EditorSection = "personal" | "summary" | "experience" | "education" | "skills" | "projects" | "certifications" | "languages" | "interests" | "extras";
@@ -30,7 +31,30 @@ export function DashboardPage() {
 
 function EmptyLibrary({ onCreate, creating }: { onCreate: () => Promise<void>; creating: boolean }) { return <div className="mt-12 border-y border-border py-16 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-md bg-accent text-primary"><FilePlus2 /></span><h2 className="mt-5 text-xl font-extrabold">Your first CV starts here.</h2><p className="mx-auto mt-2 max-w-md leading-7 text-muted-foreground">Add the essentials first. You can refine every word when you are ready.</p><Button className="mt-6" onClick={() => void onCreate()} disabled={creating}>Create my CV</Button></div>; }
 
-export function NewCVPage() { const navigate = useNavigate(); const makeCV = useServerFn(createCV); const [title, setTitle] = useState("My CV"); const [creating, setCreating] = useState(false); async function create() { setCreating(true); try { const cv = await makeCV({ data: { title } }); await navigate({ to: "/cvs/$cvId/edit", params: { cvId: cv.id } }); } catch { toast.error("Your new CV could not be created."); } finally { setCreating(false); } } return <main className="min-h-screen bg-secondary"><WorkspaceHeader /><section className="mx-auto max-w-xl px-5 py-14"><Link to="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary"><ChevronLeft size={16} />Your CV library</Link><h1 className="mt-8 text-4xl font-extrabold">Start with a clean page.</h1><p className="mt-3 leading-7 text-muted-foreground">Give this CV a working name. Every detail remains editable.</p><div className="mt-8 rounded-md border border-border bg-card p-6 shadow-card"><Label htmlFor="cv-title">CV name</Label><Input id="cv-title" className="mt-2" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} /><Button className="mt-6 w-full" onClick={() => void create()} disabled={creating}>{creating ? "Creating…" : "Open editor"}</Button></div></section></main>; }
+export function NewCVPage({ selectedTemplate = "atlas" }: { selectedTemplate?: string }) {
+  const navigate = useNavigate();
+  const makeCV = useServerFn(createCV);
+  const [title, setTitle] = useState("My CV");
+  const [creating, setCreating] = useState(false);
+  const template = templates.find((item) => item.slug === selectedTemplate) ?? templates.find((item) => item.slug === "atlas");
+  const templateSlug = template?.slug ?? "atlas";
+
+  if (!template) return null;
+
+  async function create() {
+    setCreating(true);
+    try {
+      const cv = await makeCV({ data: { title, selectedTemplate: templateSlug } });
+      await navigate({ to: "/cvs/$cvId/edit", params: { cvId: cv.id } });
+    } catch {
+      toast.error("Your new CV could not be created.");
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  return <main className="min-h-screen bg-secondary"><WorkspaceHeader /><section className="mx-auto max-w-xl px-5 py-14"><Link to="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary"><ChevronLeft size={16} />Your CV library</Link><h1 className="mt-8 text-4xl font-extrabold">Start with {template.name}.</h1><p className="mt-3 leading-7 text-muted-foreground">Your selected {template.category.toLowerCase()} template is ready. Give this CV a working name, then personalise every detail.</p><div className="mt-8 rounded-md border border-border bg-card p-6 shadow-card"><div className="border-l-2 border-primary pl-4"><p className="text-sm font-bold text-foreground">{template.name}</p><p className="mt-1 text-sm text-muted-foreground">{template.description}</p></div><Label className="mt-6 block" htmlFor="cv-title">CV name</Label><Input id="cv-title" className="mt-2" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} /><Button className="mt-6 w-full" onClick={() => void create()} disabled={creating}>{creating ? "Creating…" : `Build with ${template.name}`}</Button></div></section></main>;
+}
 
 export function CVEditorPage({ cvId }: { cvId: string }) {
   const navigate = useNavigate();

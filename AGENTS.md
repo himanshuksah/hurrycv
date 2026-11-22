@@ -47,3 +47,4 @@ use the editor.
 - Keep shared CVs private by default; owners may use an opaque public link or an email allowlist verified server-side before a minimal read-only viewer is exposed.
 - Keep the selected template in the owner-scoped CV library DTO so each dashboard card can render the matching layout preview without loading private document contents.
 - Keep distinctive template layouts inside the shared browser-safe preview renderer so cards and full previews always use the same content and structure.
+- Keep a chosen public template in the CV creation request so the new owner-scoped CV begins with the design the user selected.

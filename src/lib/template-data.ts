@@ -4,7 +4,7 @@ export type Template = {
   category: string;
   description: string;
   accent: "blue" | "cyan" | "slate" | "green" | "navy";
-  layout: "sidebar" | "editorial" | "compact" | "classic" | "split" | "executive" | "profile" | "monochrome";
+  layout: "sidebar" | "editorial" | "compact" | "classic" | "split" | "executive" | "profile" | "monochrome" | "dark";
 };
 
 export const templates: Template[] = [
@@ -32,4 +32,12 @@ export const templates: Template[] = [
   { slug: "bloom", name: "Bloom", category: "Student", description: "A warm, approachable introduction for emerging talent.", accent: "cyan", layout: "profile" },
   { slug: "summit", name: "Summit", category: "Executive", description: "A measured, high-authority presentation for career leadership.", accent: "navy", layout: "executive" },
   { slug: "signal-blue", name: "Signal Blue", category: "Technical", description: "A clear, analytical layout for modern technical careers.", accent: "blue", layout: "split" },
+  { slug: "smart", name: "Smart", category: "ATS-friendly", description: "A clean, highly scannable format for focused applications.", accent: "blue", layout: "compact" },
+  { slug: "classy", name: "Classy", category: "Professional", description: "A calm, polished structure with timeless visual balance.", accent: "slate", layout: "classic" },
+  { slug: "sharp", name: "Sharp", category: "ATS-friendly", description: "A precise, high-contrast layout for content-first CVs.", accent: "navy", layout: "monochrome" },
+  { slug: "bubbles", name: "Bubbles", category: "Creative", description: "A friendly profile-led design with a memorable introduction.", accent: "cyan", layout: "profile" },
+  { slug: "ladder", name: "Ladder", category: "Executive", description: "A structured sidebar layout for detailed leadership stories.", accent: "green", layout: "sidebar" },
+  { slug: "white", name: "White", category: "Minimal", description: "A crisp, spacious design for direct and readable applications.", accent: "slate", layout: "classic" },
+  { slug: "imessage", name: "IMessage", category: "Technical", description: "An organised modern layout for skills, impact, and clear milestones.", accent: "blue", layout: "split" },
+  { slug: "puddle", name: "Puddle", category: "Creative", description: "A bold, high-contrast design for distinctive professional stories.", accent: "navy", layout: "dark" },
 ];

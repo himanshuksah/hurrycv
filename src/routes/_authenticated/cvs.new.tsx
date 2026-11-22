@@ -1,9 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { NewCVPage } from "@/components/cv-workspace";
 import { pageHead } from "@/lib/seo";
+import { templates } from "@/lib/template-data";
 
 export const Route = createFileRoute("/_authenticated/cvs/new")({
   staticData: { sitemap: false },
+  validateSearch: (search: Record<string, unknown>) => typeof search["template"] === "string" ? { template: search["template"] } : {},
   head: () => pageHead("Create CV", "Start a private, editable HurryCV document.", "/cvs/new", true),
-  component: NewCVPage,
+  component: NewCVRoute,
 });
+
+function NewCVRoute() {
+  const { template } = Route.useSearch();
+  const selectedTemplate = templates.find((item) => item.slug === template)?.slug ?? "atlas";
+  return <NewCVPage selectedTemplate={selectedTemplate} />;
+}

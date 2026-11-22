@@ -257,6 +257,12 @@
 .template-layout-monochrome { border-top-color: var(--color-foreground); }
 .template-layout-monochrome .template-topline { background: var(--color-foreground); }
 .template-layout-monochrome .template-role, .template-layout-monochrome .template-label { color: var(--color-foreground); }
+.template-layout-dark { border-color: var(--color-foreground); background: var(--color-foreground); color: var(--color-primary-foreground); }
+.template-layout-dark .template-topline { background: var(--color-primary); }
+.template-layout-dark .template-role, .template-layout-dark .template-label { color: var(--color-primary); }
+.template-layout-dark .template-contact, .template-layout-dark .template-copy, .template-layout-dark .template-job span { color: color-mix(in oklab, var(--color-primary-foreground) 76%, transparent); }
+.template-layout-dark .template-rule, .template-layout-dark .template-skills span { border-color: color-mix(in oklab, var(--color-primary-foreground) 22%, transparent); background: color-mix(in oklab, var(--color-primary-foreground) 14%, transparent); }
+.template-layout-dark .template-lines i { background: color-mix(in oklab, var(--color-primary-foreground) 15%, transparent); }
 .cv-layout-executive { padding: 0; overflow: hidden; }
 .cv-layout-executive .cv-executive-header { border-bottom: 0; background: var(--color-template-navy); padding: 2rem 2.5rem 1.5rem; }
 .cv-layout-executive .cv-executive-header h1 { color: var(--color-primary-foreground); letter-spacing: 0.08em; }
@@ -269,6 +275,10 @@
 .cv-layout-profile .cv-document-section:first-of-type { margin-top: 2rem; }
 .cv-layout-monochrome { border-top-color: var(--color-foreground); }
 .cv-layout-monochrome .text-primary { color: var(--color-foreground); }
+.cv-layout-dark { background: var(--color-foreground); color: var(--color-primary-foreground); }
+.cv-layout-dark h1, .cv-layout-dark .text-primary { color: var(--color-primary-foreground); }
+.cv-layout-dark .text-muted-foreground { color: color-mix(in oklab, var(--color-primary-foreground) 74%, transparent); }
+.cv-layout-dark header, .cv-layout-dark .cv-document-section { border-color: color-mix(in oklab, var(--color-primary-foreground) 20%, transparent); }
 
 .cv-print-portal { display: none; }
 .cv-print-preview { width: min(100%, 210mm); margin-inline: auto; }
