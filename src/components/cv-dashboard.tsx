@@ -94,18 +94,18 @@ export function DashboardPage() {
     <main className="flex min-h-screen flex-col bg-secondary">
       <WorkspaceHeader />
       <section className="border-b border-border bg-background">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 text-sm text-muted-foreground lg:px-8"><CheckCircle2 size={16} className="text-primary" /><span>Your changes are saved automatically.</span></div>
-        <div className="mx-auto grid max-w-7xl gap-10 border-t border-border px-5 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:px-8 lg:py-14">
-          <div>
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-2.5 text-sm text-muted-foreground lg:px-8"><CheckCircle2 size={16} className="text-primary" /><span>Changes save automatically.</span></div>
+        <div className="mx-auto max-w-7xl border-t border-border px-5 py-9 lg:px-8 lg:py-11">
+          <div className="max-w-3xl">
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Your CV workspace</p>
-            <h1 className="mt-3 max-w-2xl text-4xl font-extrabold tracking-normal sm:text-5xl">Build a CV you’ll feel ready to send.</h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">Start with a professional design, make your experience clear, and download a polished PDF when it is ready.</p>
-            <div className="mt-7 flex flex-wrap gap-3"><Button asChild size="large"><Link to="/templates"><Layers3 size={18} />Choose a template</Link></Button><Button asChild size="large" variant="secondary"><Link to="/cvs/new"><FilePlus2 size={18} />Start blank</Link></Button></div>
+            <h1 className="mt-3 text-4xl font-extrabold tracking-normal sm:text-5xl">Build a CV you’ll feel ready to send.</h1>
+            <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">Choose a design, add your experience, and download a polished PDF.</p>
+            <div className="mt-6 flex flex-wrap gap-3"><Button asChild size="large"><Link to="/templates"><Layers3 size={18} />Choose a template</Link></Button><Button asChild size="large" variant="outline"><Link to="/cvs/new"><FilePlus2 size={18} />Start from blank</Link></Button></div>
           </div>
-          <div className="grid content-center gap-5 border-l-2 border-primary/20 pl-5 sm:grid-cols-3 sm:gap-4 sm:pl-6 lg:grid-cols-1">
-            <WorkspaceStep number="01" icon={<Layers3 size={18} />} title="Choose a design" copy="Pick a layout that fits your next role." />
-            <WorkspaceStep number="02" icon={<FileText size={18} />} title="Add your details" copy="Keep every section clear and current." />
-            <WorkspaceStep number="03" icon={<Download size={18} />} title="Download your PDF" copy="Save a polished version when you are ready." />
+          <div className="mt-9 grid divide-y divide-border border-y border-border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <WorkspaceStep number="01" icon={<Layers3 size={18} />} title="Choose design" />
+            <WorkspaceStep number="02" icon={<FileText size={18} />} title="Add details" />
+            <WorkspaceStep number="03" icon={<Download size={18} />} title="Download PDF" />
           </div>
         </div>
       </section>
@@ -128,7 +128,7 @@ export function DashboardPage() {
   );
 }
 
-function WorkspaceStep({ number, icon, title, copy }: { number: string; icon: React.ReactNode; title: string; copy: string }) { return <div className="grid grid-cols-[2rem_1fr] gap-3 sm:block"><span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-primary">{icon}</span><div className="sm:mt-3"><p className="text-xs font-bold text-primary">{number}</p><h2 className="mt-1 font-bold text-foreground">{title}</h2><p className="mt-1 text-sm leading-6 text-muted-foreground">{copy}</p></div></div>; }
+function WorkspaceStep({ number, icon, title }: { number: string; icon: React.ReactNode; title: string }) { return <div className="flex items-center gap-3 px-1 py-4 sm:px-5 sm:py-5"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-primary">{icon}</span><div><p className="text-xs font-bold text-primary">{number}</p><h2 className="mt-0.5 text-sm font-bold text-foreground">{title}</h2></div></div>; }
 
 function WorkspaceFooter() { const currentYear = new Date().getUTCFullYear(); const copyrightYears = currentYear === 2026 ? "2026" : `2026 - ${currentYear}`; return <footer className="border-t border-border bg-background"><div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8"><p><Link to="/" className="font-semibold text-primary hover:underline">HurryCV</Link> Copyright © {copyrightYears} All Rights Reserved. Created with <span aria-label="love" role="img">❤️</span> By <a href="https://technicalhimanshu.in/" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">Technical Himanshu</a>.</p><div className="flex flex-wrap gap-x-5 gap-y-2"><Link to="/privacy" className="hover:text-primary">Privacy</Link><Link to="/terms" className="hover:text-primary">Terms</Link><Link to="/contact" className="hover:text-primary">Contact</Link></div></div></footer>; }
 
