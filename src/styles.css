@@ -93,8 +93,8 @@
   --card-foreground: oklch(0.21 0.028 262);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0.028 262);
-  --primary: oklch(0.51 0.2 260);
-  --primary-hover: oklch(0.45 0.19 260);
+  --primary: oklch(0.55 0.218 258);
+  --primary-hover: oklch(0.48 0.21 258);
   --google-button: oklch(1 0 0);
   --google-button-border: oklch(0.56 0.004 95);
   --google-button-foreground: oklch(0.238 0 0);
@@ -110,7 +110,7 @@
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.9 0.014 253);
   --input: oklch(0.9 0.014 253);
-  --ring: oklch(0.51 0.2 260);
+  --ring: oklch(0.55 0.218 258);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -118,17 +118,17 @@
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.984 0.003 247.858);
   --sidebar-foreground: oklch(0.21 0.028 262);
-  --sidebar-primary: oklch(0.51 0.2 260);
+  --sidebar-primary: oklch(0.55 0.218 258);
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: oklch(0.968 0.007 247.896);
   --sidebar-accent-foreground: oklch(0.21 0.028 262);
   --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.51 0.2 260);
+  --sidebar-ring: oklch(0.55 0.218 258);
   --template-cyan: oklch(0.53 0.12 210);
   --template-green: oklch(0.5 0.12 155);
   --template-navy: oklch(0.32 0.07 254);
   --template-slate: oklch(0.4 0.02 258);
-  --shadow-brand: 0 12px 28px -16px oklch(0.51 0.2 260 / 0.6);
+  --shadow-brand: 0 12px 28px -16px oklch(0.55 0.218 258 / 0.6);
   --shadow-card: 0 20px 42px -28px oklch(0.21 0.028 262 / 0.34);
 }
 
@@ -194,6 +194,10 @@
 .template-lines i { display: block; height: 0.25rem; background: var(--color-secondary); }
 .template-lines i:nth-child(2) { width: 86%; }
 .template-lines i:nth-child(3) { width: 70%; }
+.template-extra { margin-top: 0.85rem; }
+.template-skills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
+.template-skills span { border: 1px solid var(--color-border); padding: 0.2rem 0.35rem; font-size: 0.55rem; color: var(--color-muted-foreground); }
+.template-compact .template-extra { display: none; }
 .template-cyan .template-topline { background: var(--color-template-cyan); }
 .template-cyan .template-label, .template-cyan .template-role { color: var(--color-template-cyan); }
 .template-green .template-topline { background: var(--color-template-green); }
