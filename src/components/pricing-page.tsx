@@ -8,8 +8,8 @@ import { Footer } from "@/components/public-site";
 import { CurrencySwitcher, useCurrencyPreference } from "@/components/currency-switcher";
 import { currencyOptions, freePlanPrice, premiumLifetimePrice } from "@/lib/currency-data";
 
-const freeBenefits = ["Professional CV templates", "Import, edit, and rebuild your CV", "Full A4 PDF downloads", "Private CV workspace"];
-const premiumBenefits = ["Everything in Free Forever", "Access to every free and paid template", "Lifetime access with one payment", "Priority access to new Premium tools"];
+const freeBenefits = ["Build and edit unlimited CVs", "Import your current CV", "Print-ready PDF downloads"];
+const premiumBenefits = ["Every free and Premium template", "One payment, no monthly fees", "Lifetime access to new designs"];
 
 export function PricingPage() {
   const { currency, chooseCurrency } = useCurrencyPreference();
@@ -20,5 +20,5 @@ export function PricingPage() {
 }
 
 function PlanCard({ icon, name, detail, price, benefits, action, featured = false }: { icon: ReactNode; name: string; detail: string; price: ReactNode; benefits: string[]; action: ReactNode; featured?: boolean }) {
-  return <article className={`relative border p-7 ${featured ? "border-primary bg-card shadow-card" : "border-border bg-card"}`}>{featured ? <span className="absolute right-5 top-5 bg-primary px-2 py-1 text-xs font-extrabold text-primary-foreground">BEST VALUE</span> : null}<span className="grid h-11 w-11 place-items-center rounded-md bg-accent text-primary">{icon}</span><p className="mt-6 text-sm font-bold uppercase tracking-[0.14em] text-primary">{detail}</p><h2 className="mt-2 text-3xl font-extrabold">{name}</h2><div className="mt-5 text-4xl font-extrabold tracking-normal text-foreground">{price}</div><p className="mt-5 text-sm leading-6 text-muted-foreground">{name === "Free Forever" ? "Build and download your CV at no cost." : "One lifetime payment unlocks access to every free and paid template."}</p><ul className="mt-6 grid gap-3">{benefits.map((benefit) => <li key={benefit} className="flex gap-3 text-sm"><Check className="mt-0.5 shrink-0 text-primary" size={17} />{benefit}</li>)}</ul><div className="mt-8">{action}</div></article>;
+  return <article className={`relative flex h-full flex-col border bg-card p-7 ${featured ? "border-primary shadow-card md:-my-3 md:p-8" : "border-border"}`}>{featured ? <div className="absolute inset-x-0 top-0 flex h-9 items-center justify-center bg-primary text-xs font-extrabold uppercase tracking-[0.12em] text-primary-foreground">Recommended · Best value</div> : null}<div className={featured ? "pt-5" : ""}><span className="grid h-11 w-11 place-items-center rounded-md bg-accent text-primary">{icon}</span><p className="mt-6 text-sm font-bold uppercase tracking-[0.14em] text-primary">{detail}</p><h2 className="mt-2 text-3xl font-extrabold">{name}</h2><div className="mt-5 text-4xl font-extrabold tracking-normal text-foreground">{price}</div><p className="mt-2 text-sm font-semibold text-muted-foreground">{name === "Free Forever" ? "No payment details required" : "One-time payment · yours for life"}</p><div className="my-6 border-t border-border" /><ul className="grid gap-3">{benefits.map((benefit) => <li key={benefit} className="flex items-center gap-3 text-sm font-medium"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-accent text-primary"><Check size={13} /></span>{benefit}</li>)}</ul></div><div className="mt-auto pt-8">{action}</div></article>;
 }
