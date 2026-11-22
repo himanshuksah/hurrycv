@@ -24,10 +24,11 @@ import {
   Wrench,
   Youtube,
 } from "lucide-react";
-import { type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { AppHeader, SiteBrand } from "@/components/app-header";
 import { Button } from "@/components/ui/button";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { templates, type Template } from "@/lib/template-data";
 
 export { templates, type Template } from "@/lib/template-data";
@@ -87,7 +88,7 @@ export function ResumePreview({ template, compact = false }: { template: Templat
 }
 
 export function TemplateCard({ template }: { template: Template }) {
-  return <Link to="/templates/$slug" params={{ slug: template.slug }} className="group block rounded-md border border-border bg-card p-3 transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-card"><ResumePreview template={template} compact /><div className="flex items-start justify-between gap-3 px-1 pb-1 pt-4"><div><p className="font-bold text-foreground">{template.name}</p><p className="mt-1 text-sm text-muted-foreground">{template.category}</p></div><ArrowRight className="mt-1 text-muted-foreground transition group-hover:text-primary" size={18} /></div></Link>;
+  return <HoverCard openDelay={180} closeDelay={120}><HoverCardTrigger asChild><Link to="/templates/$slug" params={{ slug: template.slug }} className="group block rounded-md border border-border bg-card p-3 transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-card"><ResumePreview template={template} compact /><div className="flex items-start justify-between gap-3 px-1 pb-1 pt-4"><div><p className="font-bold text-foreground">{template.name}</p><p className="mt-1 text-sm text-muted-foreground">{template.category}</p></div><ArrowRight className="mt-1 text-muted-foreground transition group-hover:text-primary" size={18} /></div></Link></HoverCardTrigger><HoverCardContent className="w-[min(26rem,calc(100vw-2rem))] p-3" side="top"><p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-primary">{template.name} preview</p><ResumePreview template={template} /><p className="mt-3 text-sm text-muted-foreground">Click to explore this template.</p></HoverCardContent></HoverCard>;
 }
 
 export function HomePage() {
@@ -116,7 +117,14 @@ export function HomePage() {
 
 function FeatureBlock({ icon, title, copy }: { icon: ReactNode; title: string; copy: string }) { return <div className="border-l-2 border-primary/30 pl-5"><div className="text-primary">{icon}</div><h3 className="mt-4 font-bold text-foreground">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{copy}</p></div>; }
 
-export function TemplatesPage() { return <PublicLayout><section className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionHeading eyebrow="Template gallery" title="Find a layout that feels like you." copy="Original, professional templates designed to make every line easier to read." centered /><div className="mt-10 flex flex-wrap justify-center gap-2">{["All", "Professional", "Minimal", "Technical", "ATS-friendly", "Creative"].map((category) => <span key={category} className={category === "All" ? "rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground" : "rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-muted-foreground"}>{category}</span>)}</div><div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{templates.map((template) => <TemplateCard template={template} key={template.slug} />)}</div></section></PublicLayout>; }
+export function TemplatesPage() { return <PublicLayout><section className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionHeading eyebrow="Template gallery" title="Find a layout that feels like you." copy="Browse original, professional layouts. Hover over a card for a closer look, then choose your starting point in the editor." centered /><TemplateGallery /></section></PublicLayout>; }
+
+function TemplateGallery() {
+  const [activeCategory, setActiveCategory] = useState("All");
+  const categories = ["All", ...Array.from(new Set(templates.map((template) => template.category)))];
+  const visibleTemplates = activeCategory === "All" ? templates : templates.filter((template) => template.category === activeCategory);
+  return <><div className="mt-10 flex flex-wrap justify-center gap-2">{categories.map((category) => <Button key={category} type="button" size="sm" variant={category === activeCategory ? "primary" : "outline"} aria-pressed={category === activeCategory} onClick={() => setActiveCategory(category)}>{category}</Button>)}</div><p className="mt-6 text-center text-sm text-muted-foreground">{visibleTemplates.length} layouts available</p><div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{visibleTemplates.map((template) => <TemplateCard template={template} key={template.slug} />)}</div></>;
+}
 
 export function TemplateDetailPage({ template }: { template: Template }) { return <PublicLayout><section className="mx-auto grid max-w-6xl gap-12 px-5 py-14 lg:grid-cols-[1fr_0.8fr] lg:items-center lg:px-8"><div className="rounded-md border border-border bg-secondary p-5 shadow-card"><ResumePreview template={template} /></div><div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">{template.category} template</p><h1 className="mt-3 text-5xl font-extrabold tracking-normal">{template.name}</h1><p className="mt-5 text-lg leading-8 text-muted-foreground">{template.description}</p><ul className="mt-7 grid gap-3 text-sm text-muted-foreground">{["Clear information hierarchy", "Original visual structure", "Made for a polished first impression"].map((point) => <li key={point} className="flex items-center gap-3"><Check className="text-primary" size={17} />{point}</li>)}</ul><div className="mt-8 flex flex-wrap gap-3"><Button asChild size="large"><Link to="/templates">Use this template <ArrowRight size={18} /></Link></Button><Button asChild size="large" variant="secondary"><Link to="/templates">Compare templates</Link></Button></div></div></section></PublicLayout>; }
 

@@ -21,13 +21,13 @@ const workspaceLinks = [
   { to: "/templates" as const, label: "Templates", icon: FileCheck2 },
 ];
 
-export function SiteBrand() {
+export function SiteBrand({ compact = false }: { compact?: boolean }) {
   return (
     <div className="inline-flex items-center gap-2.5">
-      <Link to="/" className="grid h-14 w-16 shrink-0 place-items-center" aria-label="HurryCV home"><img src={hurrycvLogo.url} alt="" className="h-full w-full object-contain" /></Link>
+      <Link to="/" className={`grid shrink-0 place-items-center transition-all duration-200 ${compact ? "h-10 w-12" : "h-14 w-16"}`} aria-label="HurryCV home"><img src={hurrycvLogo.url} alt="" className="h-full w-full object-contain" /></Link>
       <span className="grid leading-none">
-        <Link to="/" className="text-xl font-extrabold tracking-normal text-foreground" aria-label="HurryCV home">HurryCV</Link>
-        <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className="mt-1.5 text-xs font-semibold text-muted-foreground hover:text-primary">by Technical Himanshu</a>
+        <Link to="/" className={`font-extrabold tracking-normal text-foreground transition-all duration-200 ${compact ? "text-lg" : "text-xl"}`} aria-label="HurryCV home">HurryCV</Link>
+         <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className={`font-semibold text-muted-foreground hover:text-primary ${compact ? "mt-1 text-[0.65rem]" : "mt-1.5 text-xs"}`}>by Technical Himanshu</a>
       </span>
     </div>
   );
@@ -36,6 +36,7 @@ export function SiteBrand() {
 export function AppHeader({ variant }: { variant: HeaderVariant }) {
   const [open, setOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isWorkspace = variant === "workspace";
@@ -51,6 +52,13 @@ export function AppHeader({ variant }: { variant: HeaderVariant }) {
     return () => { active = false; };
   }, [isWorkspace]);
 
+  useEffect(() => {
+    const updateScrollState = () => setIsScrolled(window.scrollY > 20);
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, []);
+
   async function signOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -62,8 +70,8 @@ export function AppHeader({ variant }: { variant: HeaderVariant }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 lg:px-8">
-        <SiteBrand />
+      <div className={`mx-auto flex max-w-7xl items-center justify-between px-5 transition-[height] duration-200 lg:px-8 ${isScrolled ? "h-15" : "h-20"}`}>
+        <SiteBrand compact={isScrolled} />
         <nav className="hidden items-center gap-7 md:flex" aria-label={isWorkspace ? "Workspace navigation" : "Main navigation"}>
           {links.map((item) => {
             const Icon = "icon" in item ? item.icon : undefined;

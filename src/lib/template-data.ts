@@ -4,7 +4,7 @@ export type Template = {
   category: string;
   description: string;
   accent: "blue" | "cyan" | "slate" | "green" | "navy";
-  layout: "sidebar" | "editorial" | "compact" | "classic" | "split";
+  layout: "sidebar" | "editorial" | "compact" | "classic" | "split" | "executive" | "profile" | "monochrome";
 };
 
 export const templates: Template[] = [
@@ -18,4 +18,12 @@ export const templates: Template[] = [
   { slug: "column", name: "Column", category: "Modern", description: "Crisp detail with space to breathe.", accent: "slate", layout: "split" },
   { slug: "outline", name: "Outline", category: "Professional", description: "Confident structure for career transitions.", accent: "navy", layout: "compact" },
   { slug: "signal", name: "Signal", category: "Technical", description: "An organized home for high-impact work.", accent: "green", layout: "editorial" },
+  { slug: "crest", name: "Crest", category: "Executive", description: "A polished leadership layout with an elevated executive header.", accent: "navy", layout: "executive" },
+  { slug: "monarch", name: "Monarch", category: "Executive", description: "Structured, deliberate, and designed for senior-level applications.", accent: "blue", layout: "executive" },
+  { slug: "folio", name: "Folio", category: "Creative", description: "A photo-led profile layout with measured visual detail.", accent: "slate", layout: "profile" },
+  { slug: "clarity", name: "Clarity", category: "Minimal", description: "A calm two-column layout that keeps the story readable.", accent: "slate", layout: "profile" },
+  { slug: "ledger", name: "Ledger", category: "ATS-friendly", description: "Direct, single-column structure for content-first applications.", accent: "navy", layout: "monochrome" },
+  { slug: "linea", name: "Linea", category: "ATS-friendly", description: "A precise, high-contrast format for scannable career history.", accent: "blue", layout: "monochrome" },
+  { slug: "harbor", name: "Harbor", category: "Professional", description: "A refined sidebar layout for polished, balanced introductions.", accent: "green", layout: "sidebar" },
+  { slug: "stride", name: "Stride", category: "Modern", description: "Clean visual rhythm for adaptable, contemporary careers.", accent: "cyan", layout: "split" },
 ];
