@@ -37,6 +37,7 @@ export function AppHeader({ variant }: { variant: HeaderVariant }) {
   const [open, setOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [userName, setUserName] = useState("");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const isWorkspace = variant === "workspace";
@@ -46,6 +47,9 @@ export function AppHeader({ variant }: { variant: HeaderVariant }) {
     let active = true;
     void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
+      const metadataName = data.user.user_metadata["full_name"] ?? data.user.user_metadata["name"];
+      const firstName = typeof metadataName === "string" ? metadataName.trim().split(/\s+/)[0] : data.user.email?.split("@")[0];
+      if (active) setUserName(firstName ?? "");
       const { data: hasAdminRole } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
       if (active) setIsAdmin(hasAdminRole === true);
     });
@@ -70,21 +74,26 @@ export function AppHeader({ variant }: { variant: HeaderVariant }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-      <div className={`mx-auto flex max-w-7xl items-center justify-between px-5 transition-[height] duration-200 lg:px-8 ${isScrolled ? "h-15" : "h-20"}`}>
-        <SiteBrand compact={isScrolled} />
-        <nav className="hidden items-center gap-7 md:flex" aria-label={isWorkspace ? "Workspace navigation" : "Main navigation"}>
+      <div className={`mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 transition-[height] duration-200 lg:px-8 ${isScrolled ? "h-15" : "h-20"}`}>
+        <div className="flex min-w-0 items-center gap-6">
+          <SiteBrand compact={isScrolled} />
+          {isWorkspace ? <p className="hidden truncate text-sm font-semibold text-muted-foreground lg:block">Hi, <span className="text-foreground">{userName || "there"}</span></p> : null}
+        </div>
+        <div className="hidden min-w-0 items-center justify-end gap-4 md:flex">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label={isWorkspace ? "Workspace navigation" : "Main navigation"}>
           {links.map((item) => {
             const Icon = "icon" in item ? item.icon : undefined;
             return (
-              <Link key={item.to} to={item.to} activeOptions={{ exact: item.to === "/dashboard" }} activeProps={{ className: "text-primary" }} inactiveProps={{ className: "text-muted-foreground" }} className="inline-flex items-center gap-2 text-sm font-medium transition hover:text-foreground">
+              <Link key={item.to} to={item.to} activeOptions={{ exact: item.to === "/dashboard" }} activeProps={{ className: "bg-accent text-primary" }} inactiveProps={{ className: "text-muted-foreground" }} className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition hover:bg-accent hover:text-foreground">
                 {Icon ? <Icon size={16} /> : null}{item.label}
               </Link>
             );
           })}
-          {isWorkspace && isAdmin ? <Link to="/admin" activeProps={{ className: "text-primary" }} inactiveProps={{ className: "text-muted-foreground" }} className="inline-flex items-center gap-2 text-sm font-medium transition hover:text-foreground"><ShieldCheck size={16} />Admin</Link> : null}
+          {isWorkspace && isAdmin ? <Link to="/admin" activeProps={{ className: "bg-accent text-primary" }} inactiveProps={{ className: "text-muted-foreground" }} className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition hover:bg-accent hover:text-foreground"><ShieldCheck size={16} />Admin</Link> : null}
         </nav>
-        <div className="hidden items-center gap-2 md:flex">
-          {isWorkspace ? <><Button asChild variant="text" size="sm"><Link to="/settings"><UserRound size={16} />Account</Link></Button><Button variant="secondary" size="sm" onClick={() => void signOut()}><LogOut size={16} />Sign out</Button><Button asChild size="sm"><Link to="/templates"><Plus size={16} />New CV</Link></Button></> : <><Button asChild variant="text"><Link to="/auth">Sign in</Link></Button><Button asChild><Link to="/templates">Create my CV <Plus size={16} /></Link></Button></>}
+        <div className="flex items-center gap-2">
+          {isWorkspace ? <><Button asChild variant="text" size="sm"><Link to="/settings"><UserRound size={16} /><span className="hidden xl:inline">Account</span></Link></Button><Button variant="secondary" size="icon" aria-label="Sign out" onClick={() => void signOut()}><LogOut size={16} /></Button><Button asChild size="sm"><Link to="/templates"><Plus size={16} />New CV</Link></Button></> : <><Button asChild variant="text"><Link to="/auth">Sign in</Link></Button><Button asChild><Link to="/templates">Create my CV <Plus size={16} /></Link></Button></>}
+        </div>
         </div>
         <Button variant="secondary" size="icon" className="md:hidden" aria-label="Toggle navigation" onClick={() => setOpen((value) => !value)}>
           {open ? <X size={19} /> : <Menu size={19} />}

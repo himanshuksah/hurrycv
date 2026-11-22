@@ -1,17 +1,18 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Archive, ArrowRight, CheckCircle2, Copy, FilePlus2, FileText, Layers3, LayoutTemplate, LoaderCircle, RotateCcw, Search, Sparkles, Trash2, Upload } from "lucide-react";
+import { Archive, ArrowRight, CheckCircle2, Copy, FilePlus2, FileText, Globe2, Layers3, LayoutTemplate, LoaderCircle, RotateCcw, Search, Share2, Trash2, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { WorkspaceHeader } from "@/components/cv-workspace";
 import { ResumePreview } from "@/components/public-site";
 import { cvDeleteConfirmation } from "@/lib/cv-data";
-import { archiveCV, deleteCV, duplicateCV, listCVs, restoreCV } from "@/lib/cvs.functions";
+import { addCVShareRecipient, archiveCV, deleteCV, duplicateCV, listCVShareRecipients, listCVs, publishCV, removeCVShareRecipient, restoreCV, unpublishCV, type CVShareRecipient } from "@/lib/cvs.functions";
 import { templates } from "@/lib/template-data";
 
 type View = "active" | "archived";
@@ -137,4 +138,59 @@ function WorkspaceFooter() { const currentYear = new Date().getUTCFullYear(); co
 
 function EmptyState({ archived, filtered }: { archived: boolean; filtered: boolean }) { return <div className="mt-8 border-y border-border bg-background px-5 py-14 text-center"><Archive className="mx-auto text-primary" size={28} /><h3 className="mt-4 text-xl font-extrabold">{archived ? "Your archive is clear." : filtered ? "No CVs match these filters." : "Your first CV starts here."}</h3><p className="mx-auto mt-2 max-w-md leading-7 text-muted-foreground">{archived ? "Archived CVs stay available to restore whenever you need them." : filtered ? "Try a different search or remove a filter to see more CVs." : "Select a professional template or start from a clean page, then make every section your own."}</p>{!archived && !filtered ? <div className="mt-6 flex justify-center"><Button asChild><Link to="/templates"><Layers3 size={17} />Choose a template</Link></Button></div> : null}</div>; }
 
-function CVCard({ cv, archived, busy, onDuplicate, onArchive, onDelete }: { cv: CVRow; archived: boolean; busy: boolean; onDuplicate: (id: string) => Promise<void>; onArchive: (id: string, archived: boolean) => void; onDelete: (id: string) => void }) { const template = templates.find((item) => item.slug === cv.selected_template); return <article className="overflow-hidden border border-border bg-card shadow-card"><div className="border-b border-border bg-secondary p-3">{template ? <div className="mx-auto w-full max-w-40"><ResumePreview template={template} compact /></div> : <div className="grid min-h-48 place-items-center text-sm text-muted-foreground">Template preview unavailable</div>}</div><div className="p-5"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4"><div className="min-w-0"><p className="truncate text-xs font-bold uppercase tracking-[0.12em] text-primary">{cv.target_country ? `${cv.target_country} · ${cv.resume_convention}` : "Professional CV"}</p><h3 className="mt-2 truncate text-xl font-extrabold text-foreground">{cv.title}</h3><p className="mt-2 text-sm text-muted-foreground">Last updated {new Date(cv.updated_at).toLocaleDateString()}</p></div><span className="shrink-0 text-2xl font-extrabold text-primary">{cv.completion}%</span></div><div className="mt-5"><div className="flex justify-between gap-3 text-xs font-semibold text-muted-foreground"><span>Completion</span><span>{cv.completion >= 80 ? "Ready to review" : "Keep building"}</span></div><div className="mt-2 h-2 overflow-hidden bg-secondary"><div className="h-full bg-primary transition-all" style={{ width: `${cv.completion}%` }} /></div></div><div className="mt-5 flex flex-wrap gap-2">{!archived ? <Button size="sm" asChild><Link to="/cvs/$cvId/edit" params={{ cvId: cv.id }}>Continue <ArrowRight size={15} /></Link></Button> : null}{!archived ? <Button size="sm" variant="outline" disabled={busy} onClick={() => void onDuplicate(cv.id)}><Copy size={15} />Duplicate</Button> : null}<Button size="sm" variant="text" disabled={busy} onClick={() => void onArchive(cv.id, archived)}>{archived ? <><RotateCcw size={15} />Restore</> : <><Archive size={15} />Archive</>}</Button><Button size="sm" variant="text" disabled={busy} className="text-destructive hover:text-destructive" onClick={() => onDelete(cv.id)}><Trash2 size={15} />Remove</Button></div></div></article>; }
+function CVCard({ cv, archived, busy, onDuplicate, onArchive, onDelete }: { cv: CVRow; archived: boolean; busy: boolean; onDuplicate: (id: string) => Promise<void>; onArchive: (id: string, archived: boolean) => void; onDelete: (id: string) => void }) { const template = templates.find((item) => item.slug === cv.selected_template); return <article className="overflow-hidden border border-border bg-card shadow-card"><div className="border-b border-border bg-secondary p-3">{template ? <div className="mx-auto w-full max-w-40"><ResumePreview template={template} compact /></div> : <div className="grid min-h-48 place-items-center text-sm text-muted-foreground">Template preview unavailable</div>}</div><div className="p-5"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4"><div className="min-w-0"><p className="truncate text-xs font-bold uppercase tracking-[0.12em] text-primary">{cv.target_country ? `${cv.target_country} · ${cv.resume_convention}` : "Professional CV"}</p><h3 className="mt-2 truncate text-xl font-extrabold text-foreground">{cv.title}</h3><p className="mt-2 text-sm text-muted-foreground">Last updated {new Date(cv.updated_at).toLocaleDateString()}</p></div><span className="shrink-0 text-2xl font-extrabold text-primary">{cv.completion}%</span></div><div className="mt-5"><div className="flex justify-between gap-3 text-xs font-semibold text-muted-foreground"><span>Completion</span><span>{cv.completion >= 80 ? "Ready to review" : "Keep building"}</span></div><div className="mt-2 h-2 overflow-hidden bg-secondary"><div className="h-full bg-primary transition-all" style={{ width: `${cv.completion}%` }} /></div></div><div className="mt-5 flex flex-wrap gap-2">{!archived ? <Button size="sm" asChild><Link to="/cvs/$cvId/edit" params={{ cvId: cv.id }}>Continue <ArrowRight size={15} /></Link></Button> : null}{!archived ? <Button size="sm" variant="outline" disabled={busy} onClick={() => void onDuplicate(cv.id)}><Copy size={15} />Duplicate</Button> : null}{!archived ? <ShareCVDialog cv={cv} /> : null}<Button size="sm" variant="text" disabled={busy} onClick={() => void onArchive(cv.id, archived)}>{archived ? <><RotateCcw size={15} />Restore</> : <><Archive size={15} />Archive</>}</Button><Button size="sm" variant="text" disabled={busy} className="text-destructive hover:text-destructive" onClick={() => onDelete(cv.id)}><Trash2 size={15} />Remove</Button></div></div></article>; }
+
+function ShareCVDialog({ cv }: { cv: CVRow }) {
+  const enableSharing = useServerFn(publishCV);
+  const disableSharing = useServerFn(unpublishCV);
+  const fetchRecipients = useServerFn(listCVShareRecipients);
+  const addRecipient = useServerFn(addCVShareRecipient);
+  const removeRecipient = useServerFn(removeCVShareRecipient);
+  const [open, setOpen] = useState(false);
+  const [isPublic, setIsPublic] = useState(cv.is_public);
+  const [recipients, setRecipients] = useState<CVShareRecipient[]>([]);
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [shareLink, setShareLink] = useState("");
+
+  useEffect(() => { setShareLink(`${window.location.origin}/cv/${cv.share_token}`); }, [cv.share_token]);
+
+  async function loadRecipients() {
+    try { setRecipients(await fetchRecipients({ data: { cvId: cv.id } })); } catch { toast.error("The email access list could not be loaded."); }
+  }
+
+  async function changePublic(next: boolean) {
+    setBusy(true);
+    try {
+      await (next ? enableSharing({ data: { id: cv.id } }) : disableSharing({ data: { id: cv.id } }));
+      setIsPublic(next);
+      toast.success(next ? "Your public CV link is ready." : "Your CV is private again.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "This CV could not be shared."); } finally { setBusy(false); }
+  }
+
+  async function copyLink() {
+    try { await navigator.clipboard.writeText(shareLink); toast.success("CV link copied."); } catch { toast.error("The CV link could not be copied."); }
+  }
+
+  async function invite() {
+    if (!email.trim()) return;
+    setBusy(true);
+    try {
+      const recipient = await addRecipient({ data: { cvId: cv.id, email } });
+      setRecipients((current) => [...current, recipient]);
+      setEmail("");
+      toast.success("Email access added.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "This email could not be added."); } finally { setBusy(false); }
+  }
+
+  async function removeEmail(id: string) {
+    setBusy(true);
+    try {
+      await removeRecipient({ data: { id } });
+      setRecipients((current) => current.filter((recipient) => recipient.id !== id));
+      toast.success("Email access removed.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "This email could not be removed."); } finally { setBusy(false); }
+  }
+
+  return <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (next) void loadRecipients(); }}><DialogTrigger asChild><Button size="sm" variant="outline"><Share2 size={15} />Share</Button></DialogTrigger><DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto"><DialogHeader><DialogTitle>Share {cv.title}</DialogTitle><DialogDescription>Choose who can view this CV. It remains private unless you turn on a public link or add an email address.</DialogDescription></DialogHeader><div className="mt-2 border-y border-border py-5"><div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-bold text-foreground">Public link</p><p className="mt-1 text-sm leading-6 text-muted-foreground">Anyone with this private link can view the CV.</p></div><Button type="button" variant={isPublic ? "secondary" : "primary"} disabled={busy} onClick={() => void changePublic(!isPublic)}><Globe2 size={16} />{isPublic ? "Make private" : "Create link"}</Button></div>{isPublic ? <div className="mt-4 flex flex-col gap-2 sm:flex-row"><Input aria-label="Public CV link" readOnly value={shareLink} /><Button type="button" variant="outline" onClick={() => void copyLink()}><Copy size={16} />Copy</Button></div> : null}</div><div><p className="font-bold text-foreground">Share by email</p><p className="mt-1 text-sm leading-6 text-muted-foreground">Only invited people signed in with the same email can open this CV.</p><div className="mt-4 flex flex-col gap-2 sm:flex-row"><Input type="email" aria-label="Invite email address" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="person@example.com" /><Button type="button" variant="outline" disabled={busy || !email.trim()} onClick={() => void invite()}><Share2 size={16} />Add email</Button></div>{recipients.length ? <div className="mt-4 grid gap-2">{recipients.map((recipient) => <div key={recipient.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border border-border bg-accent px-3 py-2"><span className="min-w-0 break-all text-sm font-semibold text-foreground">{recipient.recipient_email}</span><Button type="button" size="icon" variant="text" aria-label={`Remove ${recipient.recipient_email}`} disabled={busy} onClick={() => void removeEmail(recipient.id)}><Trash2 size={16} /></Button></div>)}</div> : null}</div></DialogContent></Dialog>;
+}

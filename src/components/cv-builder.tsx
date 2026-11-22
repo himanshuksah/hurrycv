@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ChevronLeft, Copy, Download, Eye, EyeOff, Globe2, ImagePlus, LayoutTemplate, Lightbulb, LoaderCircle, Redo2, Save, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { Check, ChevronLeft, Download, Eye, EyeOff, ImagePlus, LayoutTemplate, Lightbulb, LoaderCircle, Redo2, Save, Sparkles, Trash2, Undo2 } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useState, type ChangeEvent, type DragEvent } from "react";
 import { toast } from "sonner";
@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cvCompletion, type CVDocument, type CVSectionKey, type CVSuggestion, type SuggestionSet } from "@/lib/cv-data";
 import { validateCVPhoto } from "@/lib/cv-photo-data";
 import { pageSizeLabel, pdfFilename, printPageSize } from "@/lib/pdf-data";
-import { addCVShareRecipient, generateSuggestions, getCV, listCVShareRecipients, listSuggestions, publishCV, removeCVShareRecipient, saveCV, saveSuggestions, unpublishCV, type CVRecord, type CVShareRecipient, type StoredSuggestions } from "@/lib/cvs.functions";
+import { generateSuggestions, getCV, listSuggestions, saveCV, saveSuggestions, type CVRecord, type StoredSuggestions } from "@/lib/cvs.functions";
 import { templates } from "@/lib/template-data";
 
 const sectionLabels: Record<CVSectionKey, string> = {
@@ -37,11 +37,6 @@ export function FullCVBuilderPage({ cvId, prioritizeImport = false }: { cvId: st
   const fetchSuggestions = useServerFn(listSuggestions);
   const askAI = useServerFn(generateSuggestions);
   const persistSuggestions = useServerFn(saveSuggestions);
-  const enableSharing = useServerFn(publishCV);
-  const disableSharing = useServerFn(unpublishCV);
-  const fetchShareRecipients = useServerFn(listCVShareRecipients);
-  const addShareRecipient = useServerFn(addCVShareRecipient);
-  const removeShareRecipient = useServerFn(removeCVShareRecipient);
   const [cv, setCV] = useState<CVRecord | null>(null);
   const [document, setDocument] = useState<CVDocument | null>(null);
   const [title, setTitle] = useState("");
@@ -62,10 +57,6 @@ export function FullCVBuilderPage({ cvId, prioritizeImport = false }: { cvId: st
   const [previewMode, setPreviewMode] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [printReady, setPrintReady] = useState(false);
-  const [sharing, setSharing] = useState(false);
-  const [shareRecipients, setShareRecipients] = useState<CVShareRecipient[]>([]);
-  const [recipientEmail, setRecipientEmail] = useState("");
-  const [recipientBusy, setRecipientBusy] = useState(false);
 
   useEffect(() => { setPrintReady(true); }, []);
 
@@ -90,11 +81,6 @@ export function FullCVBuilderPage({ cvId, prioritizeImport = false }: { cvId: st
       if (saved) setJobDescription(saved.job_description);
     }).catch(() => undefined);
   }, [cv, cvId, fetchSuggestions]);
-
-  useEffect(() => {
-    if (!cv) return;
-    void fetchShareRecipients({ data: { cvId } }).then(setShareRecipients).catch(() => undefined);
-  }, [cv, cvId, fetchShareRecipients]);
 
   useEffect(() => {
     if (!document?.personal.photoPath) { setPhotoUrl(null); return; }
@@ -254,57 +240,10 @@ export function FullCVBuilderPage({ cvId, prioritizeImport = false }: { cvId: st
     }
   }
 
-  async function setPublicSharing(next: boolean) {
-    if (!cv) return;
-    setSharing(true);
-    try {
-      const shared = next ? await enableSharing({ data: { id: cvId } }) : await disableSharing({ data: { id: cvId } });
-      setCV((current) => current ? { ...current, ...shared } : current);
-      toast.success(next ? "Your public CV link is ready." : "Your CV is private again.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Sharing could not be updated.");
-    } finally { setSharing(false); }
-  }
-
-  async function copyShareLink() {
-    if (!cv?.share_token) return;
-    const link = `${window.location.origin}/cv/${cv.share_token}`;
-    try {
-      await navigator.clipboard.writeText(link);
-      toast.success("Public CV link copied.");
-    } catch {
-      toast.error("We could not copy the link. Please try again.");
-    }
-  }
-
-  async function addEmailRecipient() {
-    if (!recipientEmail.trim()) return;
-    setRecipientBusy(true);
-    try {
-      const recipient = await addShareRecipient({ data: { cvId, email: recipientEmail } });
-      setShareRecipients((current) => [...current, recipient]);
-      setRecipientEmail("");
-      toast.success("Email-specific access added.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "This email could not be given access.");
-    } finally { setRecipientBusy(false); }
-  }
-
-  async function removeEmailRecipient(id: string) {
-    setRecipientBusy(true);
-    try {
-      await removeShareRecipient({ data: { id } });
-      setShareRecipients((current) => current.filter((recipient) => recipient.id !== id));
-      toast.success("Email-specific access removed.");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "This email could not be removed.");
-    } finally { setRecipientBusy(false); }
-  }
-
   if (!cv || !document || !template) return <main className="grid min-h-screen place-items-center bg-secondary text-muted-foreground"><LoaderCircle className="animate-spin" /></main>;
   const printDocument = printReady ? createPortal(<div id="cv-pdf-print-root" className="cv-print-portal"><CVDocumentPreview template={template} document={document} photoUrl={photoUrl} /></div>, window.document.body) : null;
 
-  return <><main className="min-h-screen bg-secondary"><BuilderHeader title={title} completion={completion} saveState={saveState} canUndo={history.length > 0} canRedo={future.length > 0} previewMode={previewMode} printing={printing} onTitle={(next) => { setTitle(next); setRevision((value) => value + 1); }} onUndo={undo} onRedo={redo} onBack={() => void navigate({ to: "/dashboard" })} onPreviewMode={() => setPreviewMode((value) => !value)} onDownload={() => void downloadPDF()} /><div className="mx-auto grid max-w-[1600px] gap-5 px-4 py-5 xl:grid-cols-[220px_minmax(0,1fr)_minmax(360px,0.8fr)] xl:px-6"><aside className="rounded-md border border-border bg-card p-3 xl:sticky xl:top-5 xl:max-h-[calc(100vh-2.5rem)] xl:overflow-y-auto"><p className="px-2 pb-2 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">CV sections</p><div className="grid gap-1">{document.design.sectionOrder.map((section) => <SectionControl key={section} section={section} active={activeSection === section} hidden={document.design.hiddenSections.includes(section)} onClick={() => setActiveSection(section)} onToggle={() => toggleSection(section)} onDragStart={() => setDragging(section)} onDragOver={(event) => event.preventDefault()} onDrop={() => moveSection(section)} />)}</div></aside><section className="min-w-0 rounded-md border border-border bg-card p-5 shadow-card sm:p-7"><div className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">{sectionLabels[activeSection]}</p><p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Choose a section to update your content. Your CV preview updates as you work.</p></div><span className="shrink-0 text-sm font-bold text-primary">{completion}% complete</span></div><TemplateQuickSwitch selectedTemplate={selectedTemplate} onTemplate={setTemplate} />{prioritizeImport ? <ResumeImportPanel cvId={cvId} currentDocument={document} onApply={updateDocument} /> : null}{activeSection === "personal" ? <PhotoControl photoUrl={photoUrl} uploading={uploadingPhoto} hasPhoto={Boolean(document.personal.photoPath)} onChoose={choosePhoto} onRemove={() => void removePhoto()} /> : null}<div className="pt-7"><EditorForm section={editorSection(activeSection)} document={document} targetCountry={targetCountry} resumeConvention={resumeConvention} onMetadataChange={(country, convention) => { setTargetCountry(country); setResumeConvention(convention); setRevision((value) => value + 1); }} onChange={updateDocument} /></div>{!prioritizeImport ? <ResumeImportPanel cvId={cvId} currentDocument={document} onApply={updateDocument} /> : null}<BuilderSettings document={document} selectedTemplate={selectedTemplate} onTemplate={setTemplate} onDesign={updateDesign} isPublic={cv.is_public} shareToken={cv.share_token} sharing={sharing} onPublicSharing={setPublicSharing} onCopyLink={() => void copyShareLink()} recipientEmail={recipientEmail} recipients={shareRecipients} recipientBusy={recipientBusy} onRecipientEmail={setRecipientEmail} onAddRecipient={() => void addEmailRecipient()} onRemoveRecipient={(id) => void removeEmailRecipient(id)} /><AISuggestions jobDescription={jobDescription} asking={asking} suggestions={suggestionRecord?.suggestions ?? null} onDescription={setJobDescription} onGenerate={() => void generateAI()} onChange={updateSuggestion} /></section><section className="min-w-0"><div className="sticky top-5 mx-auto max-w-[470px]"><p className="mb-3 text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground">{previewMode ? `PDF preview · ${pageSizeLabel(document.design.pageSize)}` : "Live preview"}</p><CVDocumentPreview template={template} document={document} photoUrl={photoUrl} previewMode={previewMode} /></div></section></div></main>{printDocument}</>;
+  return <><main className="min-h-screen bg-secondary"><BuilderHeader title={title} completion={completion} saveState={saveState} canUndo={history.length > 0} canRedo={future.length > 0} previewMode={previewMode} printing={printing} onTitle={(next) => { setTitle(next); setRevision((value) => value + 1); }} onUndo={undo} onRedo={redo} onBack={() => void navigate({ to: "/dashboard" })} onPreviewMode={() => setPreviewMode((value) => !value)} onDownload={() => void downloadPDF()} /><div className="mx-auto max-w-[1320px] px-4 py-5 lg:px-6"><div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)]"><aside className="rounded-md border border-border bg-card p-3 lg:sticky lg:top-5 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto"><p className="px-2 pb-2 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">CV sections</p><div className="grid gap-1">{document.design.sectionOrder.map((section) => <SectionControl key={section} section={section} active={activeSection === section} hidden={document.design.hiddenSections.includes(section)} onClick={() => setActiveSection(section)} onToggle={() => toggleSection(section)} onDragStart={() => setDragging(section)} onDragOver={(event) => event.preventDefault()} onDrop={() => moveSection(section)} />)}</div></aside><section className="min-w-0 rounded-md border border-border bg-card p-5 shadow-card sm:p-7"><div className="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">{sectionLabels[activeSection]}</p><p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Choose a section to update your content. Your CV preview updates as you work.</p></div><span className="shrink-0 text-sm font-bold text-primary">{completion}% complete</span></div><TemplateQuickSwitch selectedTemplate={selectedTemplate} onTemplate={setTemplate} />{prioritizeImport ? <ResumeImportPanel cvId={cvId} currentDocument={document} onApply={updateDocument} /> : null}{activeSection === "personal" ? <PhotoControl photoUrl={photoUrl} uploading={uploadingPhoto} hasPhoto={Boolean(document.personal.photoPath)} onChoose={choosePhoto} onRemove={() => void removePhoto()} /> : null}<div className="pt-7"><EditorForm section={editorSection(activeSection)} document={document} targetCountry={targetCountry} resumeConvention={resumeConvention} onMetadataChange={(country, convention) => { setTargetCountry(country); setResumeConvention(convention); setRevision((value) => value + 1); }} onChange={updateDocument} /></div>{!prioritizeImport ? <ResumeImportPanel cvId={cvId} currentDocument={document} onApply={updateDocument} /> : null}<BuilderSettings document={document} selectedTemplate={selectedTemplate} onTemplate={setTemplate} onDesign={updateDesign} /><AISuggestions jobDescription={jobDescription} asking={asking} suggestions={suggestionRecord?.suggestions ?? null} onDescription={setJobDescription} onGenerate={() => void generateAI()} onChange={updateSuggestion} /></section></div><section className="mt-8 border-t border-border pt-8"><div className="mx-auto max-w-[900px]"><p className="mb-4 text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground">{previewMode ? `PDF preview · ${pageSizeLabel(document.design.pageSize)}` : "Live preview"}</p><CVDocumentPreview template={template} document={document} photoUrl={photoUrl} previewMode={previewMode} /></div></section></div></main>{printDocument}</>;
 }
 
 function BuilderHeader({ title, completion, saveState, canUndo, canRedo, previewMode, printing, onTitle, onUndo, onRedo, onBack, onPreviewMode, onDownload }: { title: string; completion: number; saveState: SaveState; canUndo: boolean; canRedo: boolean; previewMode: boolean; printing: boolean; onTitle: (value: string) => void; onUndo: () => void; onRedo: () => void; onBack: () => void; onPreviewMode: () => void; onDownload: () => void }) {
@@ -324,9 +263,8 @@ function PhotoControl({ photoUrl, uploading, hasPhoto, onChoose, onRemove }: { p
   return <div className="mt-6 flex flex-wrap items-center gap-4 border-b border-border pb-6"><div className="grid h-16 w-16 place-items-center overflow-hidden rounded-md bg-accent text-primary">{photoUrl ? <img src={photoUrl} alt="Profile preview" className="h-full w-full object-cover" /> : <ImagePlus size={22} />}</div><div><p className="font-bold text-foreground">Profile photo <span className="font-normal text-muted-foreground">(optional)</span></p><p className="mt-1 text-sm text-muted-foreground">JPG, PNG, or WebP up to 2 MB. Only you can access it.</p><div className="mt-3 flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" disabled={uploading} onClick={() => document.getElementById("cv-profile-photo")?.click()}>{uploading ? <LoaderCircle className="animate-spin" size={15} /> : <ImagePlus size={15} />}{hasPhoto ? "Replace photo" : "Add photo"}</Button>{hasPhoto ? <Button type="button" variant="text" size="sm" onClick={onRemove}><Trash2 size={15} />Remove</Button> : null}</div><input id="cv-profile-photo" className="hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={onChoose} /></div></div>;
 }
 
-function BuilderSettings({ document, selectedTemplate, onTemplate, onDesign, isPublic, shareToken, sharing, onPublicSharing, onCopyLink, recipientEmail, recipients, recipientBusy, onRecipientEmail, onAddRecipient, onRemoveRecipient }: { document: CVDocument; selectedTemplate: string; onTemplate: (slug: string) => void; onDesign: (change: Partial<CVDocument["design"]>) => void; isPublic: boolean; shareToken: string; sharing: boolean; onPublicSharing: (next: boolean) => void; onCopyLink: () => void; recipientEmail: string; recipients: CVShareRecipient[]; recipientBusy: boolean; onRecipientEmail: (value: string) => void; onAddRecipient: () => void; onRemoveRecipient: (id: string) => void }) {
-  const hasSharedAccess = isPublic || recipients.length > 0;
-  return <section className="mt-10 border-t border-border pt-7"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Template & design</p><h2 className="mt-2 text-2xl font-extrabold">Make the layout yours.</h2><div className="mt-6 grid gap-3 sm:grid-cols-2">{templates.map((template) => <Button key={template.slug} type="button" variant={selectedTemplate === template.slug ? "secondary" : "outline"} className="h-auto min-h-16 justify-start px-4 py-3 text-left" onClick={() => onTemplate(template.slug)}><span><span className="block font-bold">{template.name}</span><span className="mt-1 block text-xs font-normal text-muted-foreground">{template.category}</span></span>{selectedTemplate === template.slug ? <Check className="ml-auto text-primary" size={17} /> : null}</Button>)}</div><div className="mt-7 grid gap-4 sm:grid-cols-2"><SelectSetting label="Accent" value={document.design.accent} onChange={(accent) => onDesign({ accent: accent as CVDocument["design"]["accent"] })} options={["blue", "cyan", "green", "navy", "slate"]} /><SelectSetting label="Font style" value={document.design.font} onChange={(font) => onDesign({ font: font as CVDocument["design"]["font"] })} options={["sans", "serif"]} /><SelectSetting label="Information density" value={document.design.density} onChange={(density) => onDesign({ density: density as CVDocument["design"]["density"] })} options={["comfortable", "compact"]} /><SelectSetting label="Header alignment" value={document.design.headerAlignment} onChange={(headerAlignment) => onDesign({ headerAlignment: headerAlignment as CVDocument["design"]["headerAlignment"] })} options={["left", "center"]} /><SelectSetting label="Page size" value={document.design.pageSize} onChange={(pageSize) => onDesign({ pageSize: pageSize as CVDocument["design"]["pageSize"] })} options={["a4", "letter"]} /></div><div className="mt-8 border-t border-border pt-7"><div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Public link</p><h3 className="mt-2 text-lg font-extrabold">Let visitors view this CV.</h3><p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Only people with your unique link can open it. You can make it private again at any time.</p></div><Button type="button" variant={isPublic ? "secondary" : "primary"} disabled={sharing} onClick={() => onPublicSharing(!isPublic)}>{sharing ? <LoaderCircle className="animate-spin" size={16} /> : <Globe2 size={16} />}{isPublic ? "Make private" : "Create public link"}</Button></div>{hasSharedAccess && shareToken ? <div className="mt-5 flex flex-wrap items-center gap-3 border border-primary/20 bg-accent p-3"><p className="min-w-0 flex-1 break-all text-sm font-semibold text-foreground">{isPublic ? "Public CV link is active" : "Invite-only CV link is ready"}</p><Button type="button" size="sm" variant="outline" onClick={onCopyLink}><Copy size={15} />Copy link</Button></div> : null}<div className="mt-7 border-t border-border pt-6"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Email-specific access</p><h3 className="mt-2 text-lg font-extrabold">Share only with invited people.</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">Add an email address. That person must sign in with the same email before the unique CV link opens for them.</p><div className="mt-4 flex flex-col gap-2 sm:flex-row"><Input type="email" aria-label="Invite email address" value={recipientEmail} onChange={(event) => onRecipientEmail(event.target.value)} placeholder="person@example.com" /><Button type="button" variant="outline" disabled={recipientBusy || !recipientEmail.trim()} onClick={onAddRecipient}>{recipientBusy ? <LoaderCircle className="animate-spin" size={16} /> : <Globe2 size={16} />}Add email</Button></div>{recipients.length > 0 ? <div className="mt-4 grid gap-2">{recipients.map((recipient) => <div key={recipient.id} className="flex items-center justify-between gap-3 border border-border bg-background px-3 py-2"><span className="min-w-0 break-all text-sm font-semibold text-foreground">{recipient.recipient_email}</span><Button type="button" size="icon" variant="text" aria-label={`Remove ${recipient.recipient_email}`} disabled={recipientBusy} onClick={() => onRemoveRecipient(recipient.id)}><Trash2 size={16} /></Button></div>)}</div> : null}</div></div></section>;
+function BuilderSettings({ document, selectedTemplate, onTemplate, onDesign }: { document: CVDocument; selectedTemplate: string; onTemplate: (slug: string) => void; onDesign: (change: Partial<CVDocument["design"]>) => void }) {
+  return <section className="mt-10 border-t border-border pt-7"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Template & design</p><h2 className="mt-2 text-2xl font-extrabold">Make the layout yours.</h2><div className="mt-6 grid gap-3 sm:grid-cols-2">{templates.map((template) => <Button key={template.slug} type="button" variant={selectedTemplate === template.slug ? "secondary" : "outline"} className="h-auto min-h-16 justify-start px-4 py-3 text-left" onClick={() => onTemplate(template.slug)}><span><span className="block font-bold">{template.name}</span><span className="mt-1 block text-xs font-normal text-muted-foreground">{template.category}</span></span>{selectedTemplate === template.slug ? <Check className="ml-auto text-primary" size={17} /> : null}</Button>)}</div><div className="mt-7 grid gap-4 sm:grid-cols-2"><SelectSetting label="Accent" value={document.design.accent} onChange={(accent) => onDesign({ accent: accent as CVDocument["design"]["accent"] })} options={["blue", "cyan", "green", "navy", "slate"]} /><SelectSetting label="Font style" value={document.design.font} onChange={(font) => onDesign({ font: font as CVDocument["design"]["font"] })} options={["sans", "serif"]} /><SelectSetting label="Information density" value={document.design.density} onChange={(density) => onDesign({ density: density as CVDocument["design"]["density"] })} options={["comfortable", "compact"]} /><SelectSetting label="Header alignment" value={document.design.headerAlignment} onChange={(headerAlignment) => onDesign({ headerAlignment: headerAlignment as CVDocument["design"]["headerAlignment"] })} options={["left", "center"]} /><SelectSetting label="Page size" value={document.design.pageSize} onChange={(pageSize) => onDesign({ pageSize: pageSize as CVDocument["design"]["pageSize"] })} options={["a4", "letter"]} /></div></section>;
 }
 
 function SelectSetting({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (value: string) => void }) { return <div className="grid gap-2"><Label>{label}</Label><select className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={value} onChange={(event) => onChange(event.target.value)}>{options.map((option) => <option key={option} value={option}>{option[0]?.toUpperCase()}{option.slice(1)}</option>)}</select></div>; }
