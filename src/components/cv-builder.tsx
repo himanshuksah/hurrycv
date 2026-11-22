@@ -15,7 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cvCompletion, isSectionComplete, type CVDocument, type CVSectionKey, type CVSuggestion, type SuggestionSet } from "@/lib/cv-data";
 import { validateCVPhoto } from "@/lib/cv-photo-data";
 import { pdfFilename, printPageSize } from "@/lib/pdf-data";
-import { generateSuggestions, getCV, listSuggestions, saveCV, saveSuggestions, type CVRecord, type StoredSuggestions } from "@/lib/cvs.functions";
+import { generateSuggestions, getCV, listSuggestions, recordCVDownload, saveCV, saveSuggestions, type CVRecord, type StoredSuggestions } from "@/lib/cvs.functions";
 import { templates } from "@/lib/template-data";
 
 const sectionLabels: Record<CVSectionKey, string> = {
@@ -37,6 +37,7 @@ export function FullCVBuilderPage({ cvId, prioritizeImport = false }: { cvId: st
   const fetchSuggestions = useServerFn(listSuggestions);
   const askAI = useServerFn(generateSuggestions);
   const persistSuggestions = useServerFn(saveSuggestions);
+  const logDownload = useServerFn(recordCVDownload);
   const [cv, setCV] = useState<CVRecord | null>(null);
   const [document, setDocument] = useState<CVDocument | null>(null);
   const [title, setTitle] = useState("");
@@ -233,6 +234,7 @@ export function FullCVBuilderPage({ cvId, prioritizeImport = false }: { cvId: st
       await Promise.all(images.map((image) => image.complete ? Promise.resolve() : new Promise<void>((resolve) => { image.addEventListener("load", () => resolve(), { once: true }); image.addEventListener("error", () => resolve(), { once: true }); })));
       window.addEventListener("afterprint", cleanup, { once: true });
       window.print();
+      void logDownload({ data: { id: cvId, template: selectedTemplate } }).catch(() => undefined);
       window.setTimeout(cleanup, 60_000);
       toast.message("Choose Save as PDF in the print window to download your CV.");
     } catch {

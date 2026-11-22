@@ -73,6 +73,13 @@ export const deleteCV = createServerFn({ method: "POST" }).middleware([requireSu
   return { ok: true };
 });
 
+export const recordCVDownload = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown; template: unknown }) => ({ id: cvId(input.id), template: text(input.template, 80) || "atlas" })).handler(async ({ data, context }) => {
+  if (!data.id) throw new Error("This CV is unavailable.");
+  const { error } = await context.supabase.from("cv_download_events").insert({ cv_id: data.id, owner_id: context.userId, template_slug: data.template, source: "private" });
+  if (error) throw new Error("This PDF download could not be recorded.");
+  return { ok: true };
+});
+
 export const publishCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: cvId(input.id) })).handler(async ({ data, context }) => {
   if (!data.id) throw new Error("This CV is unavailable.");
   const { data: saved, error } = await context.supabase.from("cvs").update({ is_public: true }).eq("id", data.id).is("archived_at", null).select("is_public, share_token").maybeSingle();

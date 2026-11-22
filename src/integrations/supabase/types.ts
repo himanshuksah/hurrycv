@@ -74,6 +74,42 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          created_at: string
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          message: string
+          sender_email: string
+          sender_name: string
+          status: string
+          subject: string
+        }
+        Insert: {
+          created_at?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          message: string
+          sender_email: string
+          sender_name: string
+          status?: string
+          subject?: string
+        }
+        Update: {
+          created_at?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          message?: string
+          sender_email?: string
+          sender_name?: string
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       cv_ai_suggestions: {
         Row: {
           created_at: string
@@ -112,6 +148,60 @@ export type Database = {
           },
         ]
       }
+      cv_download_events: {
+        Row: {
+          created_at: string
+          cv_id: string | null
+          id: string
+          owner_id: string | null
+          source: string
+          template_slug: string
+        }
+        Insert: {
+          created_at?: string
+          cv_id?: string | null
+          id?: string
+          owner_id?: string | null
+          source?: string
+          template_slug: string
+        }
+        Update: {
+          created_at?: string
+          cv_id?: string | null
+          id?: string
+          owner_id?: string | null
+          source?: string
+          template_slug?: string
+        }
+        Relationships: []
+      }
+      cv_exceptional_access: {
+        Row: {
+          administrator_id: string
+          created_at: string
+          cv_id: string
+          expires_at: string
+          id: string
+          reason: string
+        }
+        Insert: {
+          administrator_id: string
+          created_at?: string
+          cv_id: string
+          expires_at: string
+          id?: string
+          reason: string
+        }
+        Update: {
+          administrator_id?: string
+          created_at?: string
+          cv_id?: string
+          expires_at?: string
+          id?: string
+          reason?: string
+        }
+        Relationships: []
+      }
       cv_share_recipients: {
         Row: {
           created_at: string
@@ -140,6 +230,101 @@ export type Database = {
             columns: ["cv_id"]
             isOneToOne: false
             referencedRelation: "cvs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cv_template_categories: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          is_active: boolean
+          name: string
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cv_templates: {
+        Row: {
+          accent_key: string
+          access_level: string
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          is_default: boolean
+          is_featured: boolean
+          is_published: boolean
+          layout_key: string
+          name: string
+          slug: string
+          thumbnail_path: string | null
+          updated_at: string
+        }
+        Insert: {
+          accent_key?: string
+          access_level?: string
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          is_default?: boolean
+          is_featured?: boolean
+          is_published?: boolean
+          layout_key?: string
+          name: string
+          slug: string
+          thumbnail_path?: string | null
+          updated_at?: string
+        }
+        Update: {
+          accent_key?: string
+          access_level?: string
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          is_default?: boolean
+          is_featured?: boolean
+          is_published?: boolean
+          layout_key?: string
+          name?: string
+          slug?: string
+          thumbnail_path?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cv_templates_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "cv_template_categories"
             referencedColumns: ["id"]
           },
         ]
@@ -192,33 +377,132 @@ export type Database = {
         }
         Relationships: []
       }
+      email_settings: {
+        Row: {
+          enabled: boolean
+          reply_to_email: string
+          sender_name: string
+          setting_key: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          enabled?: boolean
+          reply_to_email?: string
+          sender_name?: string
+          setting_key: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          reply_to_email?: string
+          sender_name?: string
+          setting_key?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      faq_entries: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          is_published: boolean
+          question: string
+          sort_order: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          question: string
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          question?: string
+          sort_order?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
+          account_status: string
           avatar_path: string | null
           created_at: string
           display_name: string | null
           id: string
+          last_active_at: string | null
           locale: string
           onboarding_completed: boolean
           updated_at: string
         }
         Insert: {
+          account_status?: string
           avatar_path?: string | null
           created_at?: string
           display_name?: string | null
           id: string
+          last_active_at?: string | null
           locale?: string
           onboarding_completed?: boolean
           updated_at?: string
         }
         Update: {
+          account_status?: string
           avatar_path?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
+          last_active_at?: string | null
           locale?: string
           onboarding_completed?: boolean
           updated_at?: string
+        }
+        Relationships: []
+      }
+      public_page_content: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          is_published: boolean
+          page_key: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          page_key: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          page_key?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -277,6 +561,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      site_settings: {
+        Row: {
+          setting_key: string
+          setting_value: Json
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          setting_key: string
+          setting_value?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          setting_key?: string
+          setting_value?: Json
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {

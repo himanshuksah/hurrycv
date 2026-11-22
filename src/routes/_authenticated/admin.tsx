@@ -5,6 +5,6 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },
-  head: () => pageHead("Administrator workspace", "Private HurryCV administrator workspace.", "/admin", true),
+  head: () => pageHead("HurryCV administration", "Secure HurryCV administration for accounts, templates, content, and operations.", "/admin", true),
   component: AdminWorkspace,
 });

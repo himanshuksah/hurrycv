@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { adminCVDeleteConfirmation, adminResumeDeleteConfirmation, isAdminDeleteConfirmed } from "@/lib/admin-data";
+import { adminCVDeleteConfirmation, adminResumeDeleteConfirmation, exceptionalAccessExpiry, isAdminDeleteConfirmed, isExceptionalAccessValid, normalizeAccountStatus, normalizeTemplateInput } from "@/lib/admin-data";
 
 describe("administrator removal confirmations", () => {
   it("requires DELETE CV to remove a CV", () => {
@@ -11,5 +11,25 @@ describe("administrator removal confirmations", () => {
   it("requires DELETE RESUME to remove a private resume import", () => {
     expect(isAdminDeleteConfirmed("DELETE RESUME", adminResumeDeleteConfirmation)).toBe(true);
     expect(isAdminDeleteConfirmed("DELETE CV", adminResumeDeleteConfirmation)).toBe(false);
+  });
+});
+
+describe("administrator account and template rules", () => {
+  it("only allows supported account statuses", () => {
+    expect(normalizeAccountStatus("suspended")).toBe("suspended");
+    expect(normalizeAccountStatus("deleted")).toBe("active");
+  });
+
+  it("keeps template configuration within supported design options", () => {
+    expect(normalizeTemplateInput({ name: "Focused CV", layout: "executive", accent: "navy", accessLevel: "premium", isPublished: true })).toMatchObject({ slug: "focused-cv", layout: "executive", accent: "navy", accessLevel: "premium", isPublished: true });
+    expect(normalizeTemplateInput({ name: "Focused CV", layout: "poster", accent: "pink", accessLevel: "trial" })).toMatchObject({ layout: "sidebar", accent: "blue", accessLevel: "free" });
+  });
+
+  it("expires exceptional private-CV access after fifteen minutes", () => {
+    const now = new Date("2026-11-22T13:00:00.000Z");
+    const expiry = exceptionalAccessExpiry(now);
+    expect(expiry).toBe("2026-11-22T13:15:00.000Z");
+    expect(isExceptionalAccessValid(expiry, new Date("2026-11-22T13:14:59.000Z"))).toBe(true);
+    expect(isExceptionalAccessValid(expiry, new Date("2026-11-22T13:15:00.000Z"))).toBe(false);
   });
 });
