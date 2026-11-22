@@ -437,6 +437,39 @@ export type Database = {
         }
         Relationships: []
       }
+      plan_upgrade_requests: {
+        Row: {
+          created_at: string
+          id: string
+          owner_id: string
+          requested_plan: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          owner_id: string
+          requested_plan?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          owner_id?: string
+          requested_plan?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_status: string
@@ -447,6 +480,8 @@ export type Database = {
           last_active_at: string | null
           locale: string
           onboarding_completed: boolean
+          plan_key: string
+          plan_updated_at: string
           updated_at: string
         }
         Insert: {
@@ -458,6 +493,8 @@ export type Database = {
           last_active_at?: string | null
           locale?: string
           onboarding_completed?: boolean
+          plan_key?: string
+          plan_updated_at?: string
           updated_at?: string
         }
         Update: {
@@ -469,6 +506,8 @@ export type Database = {
           last_active_at?: string | null
           locale?: string
           onboarding_completed?: boolean
+          plan_key?: string
+          plan_updated_at?: string
           updated_at?: string
         }
         Relationships: []

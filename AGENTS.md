@@ -49,3 +49,4 @@ use the editor.
 - Keep distinctive template layouts inside the shared browser-safe preview renderer so cards and full previews always use the same content and structure.
 - Keep a chosen public template in the CV creation request so the new owner-scoped CV begins with the design the user selected.
 - Keep administrative account, catalogue, and content operations inside administrator-verified server functions; private CV content requires a short, reasoned, audited exceptional-access grant.
+- Keep plan entitlements server-managed on the account profile; the browser may only request an upgrade, while verified administrators approve access.
