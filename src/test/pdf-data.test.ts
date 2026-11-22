@@ -11,9 +11,9 @@ describe("CV PDF export data", () => {
     expect(pdfFilename("   ")).toBe("hurrycv-cv.pdf");
   });
 
-  it("maps the selected paper size to browser print settings", () => {
+  it("always exports CV downloads in A4 format", () => {
     expect(printPageSize("a4")).toBe("A4");
-    expect(printPageSize("letter")).toBe("Letter");
+    expect(printPageSize("letter")).toBe("A4");
     expect(pageSizeLabel("letter")).toBe("US Letter");
   });
 });

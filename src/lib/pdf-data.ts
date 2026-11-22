@@ -10,7 +10,8 @@ export function pdfFilename(title: string): string {
 }
 
 export function printPageSize(pageSize: CVDesign["pageSize"]): "A4" | "Letter" {
-  return pageSize === "letter" ? "Letter" : "A4";
+  void pageSize;
+  return "A4";
 }
 
 export function pageSizeLabel(pageSize: CVDesign["pageSize"]): string {
