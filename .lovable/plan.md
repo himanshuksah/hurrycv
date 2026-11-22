@@ -9,6 +9,9 @@
 - Ensure the supplied default profile image is clipped inside a clean circular account control.
 - Preserve a user-uploaded or Google account profile photo whenever one is available.
 
+## Admin workspace
+- Review the administrator panel and complete its key review, management, and empty states with the same clear workspace design.
+
 ## CV editor
 - Reorganise desktop and mobile editing, using the menu to open the CV-section sidebar on smaller screens, into a focused two-column workspace: CV section navigator on the left, a single editor area on the right.
 - Place the selected template control at the top, remove the duplicate template/design area, and keep one active CV section open at a time.
@@ -16,5 +19,5 @@
 - Keep the mobile section picker, saving, undo/redo, A4 PDF download that retains the selected design colors, and all existing entry fields working.
 
 ## Technical details
-- Update the dashboard, shared header, and full CV builder presentation only; private CV data and existing server actions remain unchanged.
-- Verify the revised dashboard and editor on desktop and mobile with a signed-in preview session.
+- Update the dashboard, shared header, full CV builder, and administrator workspace presentation only; private CV data and existing server actions remain unchanged.
+- Verify the revised dashboard, editor, and administrator workspace on desktop and mobile with a signed-in preview session.
