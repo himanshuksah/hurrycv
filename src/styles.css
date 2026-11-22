@@ -211,6 +211,24 @@
 .template-compact .template-skills { gap: 0.2rem; margin-top: 0.25rem; }
 .template-compact .template-skills span { padding: 0.1rem 0.2rem; font-size: 0.43rem; }
 .template-compact .template-references { display: none; }
+.template-compact.template-complete { padding: 0.55rem; }
+.template-compact.template-complete .template-topline { height: 0.22rem; width: 2rem; }
+.template-compact.template-complete .template-name { margin-top: 0.4rem; font-size: 0.78rem; }
+.template-compact.template-complete .template-role { margin-top: 0.08rem; font-size: 0.42rem; }
+.template-compact.template-complete .template-contact { margin-top: 0.22rem; font-size: 0.32rem; }
+.template-compact.template-complete .template-rule { margin: 0.35rem 0; }
+.template-compact.template-complete .template-label { margin-top: 0.25rem; font-size: 0.32rem; }
+.template-compact.template-complete .template-copy, .template-compact.template-complete .template-job { margin-top: 0.12rem; font-size: 0.34rem; line-height: 1.3; }
+.template-compact.template-complete .template-lines { gap: 0.08rem; margin-top: 0.16rem; }
+.template-compact.template-complete .template-lines i { height: 0.09rem; }
+.template-compact.template-complete .template-extra { margin-top: 0.22rem; }
+.template-compact.template-complete .template-extra-block + .template-extra-block { margin-top: 0.16rem; }
+.template-compact.template-complete .template-skills { gap: 0.08rem; margin-top: 0.12rem; }
+.template-compact.template-complete .template-skills span { padding: 0.04rem 0.08rem; font-size: 0.28rem; }
+.template-compact.template-complete.template-layout-executive .template-executive-header, .template-compact.template-complete.template-layout-executive .template-executive-body { padding: 0.6rem; }
+.template-compact.template-complete.template-layout-profile .template-profile-sidebar { padding: 0.45rem 0.22rem; }
+.template-compact.template-complete.template-layout-profile .template-profile-photo { width: 2.25rem; height: 2.25rem; }
+.template-compact.template-complete.template-layout-profile .template-profile-main { padding: 0.6rem; }
 .template-cyan .template-topline { background: var(--color-template-cyan); }
 .template-cyan .template-label, .template-cyan .template-role { color: var(--color-template-cyan); }
 .template-green .template-topline { background: var(--color-template-green); }

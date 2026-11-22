@@ -76,8 +76,8 @@ export function SectionHeading({ eyebrow, title, copy, centered = false }: { eye
   return <div className={centered ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">{eyebrow}</p><h1 className="mt-3 text-3xl font-extrabold tracking-normal text-foreground sm:text-5xl">{title}</h1>{copy ? <p className="mt-5 text-base leading-7 text-muted-foreground sm:text-lg">{copy}</p> : null}</div>;
 }
 
-export function ResumePreview({ template, compact = false }: { template: Template; compact?: boolean }) {
-  const previewClassName = `template-sheet template-${template.accent} template-layout-${template.layout} ${compact ? "template-compact" : ""}`;
+export function ResumePreview({ template, compact = false, complete = false }: { template: Template; compact?: boolean; complete?: boolean }) {
+  const previewClassName = `template-sheet template-${template.accent} template-layout-${template.layout} ${compact ? "template-compact" : ""} ${complete ? "template-complete" : ""}`;
 
   if (template.layout === "profile") {
     return <div className={previewClassName}>
@@ -99,7 +99,7 @@ export function ResumePreview({ template, compact = false }: { template: Templat
     </div>;
   }
 
-  return <div className={`template-sheet template-${template.accent} template-layout-${template.layout} ${compact ? "template-compact" : ""}`}>
+  return <div className={`template-sheet template-${template.accent} template-layout-${template.layout} ${compact ? "template-compact" : ""} ${complete ? "template-complete" : ""}`}>
     <div className="template-topline" />
     <div className="template-name">Avery Morgan</div>
     <div className="template-role">Product Designer</div>
