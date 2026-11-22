@@ -43,7 +43,7 @@ export const requestPremiumUpgrade = createServerFn({ method: "POST" }).middlewa
 export const listAdminPlanUpgradeRequests = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await assertAdministrator(context);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin.from("plan_upgrade_requests").select("id, owner_id, requested_plan, status, created_at, reviewed_at, profiles(display_name)").order("created_at", { ascending: false }).limit(100);
+  const { data, error } = await supabaseAdmin.from("plan_upgrade_requests").select("id, owner_id, requested_plan, status, created_at, reviewed_at").order("created_at", { ascending: false }).limit(100);
   if (error) throw new Error("Upgrade requests could not be loaded.");
   return data;
 });
