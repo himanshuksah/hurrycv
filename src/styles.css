@@ -180,7 +180,7 @@
 }
 
 .template-sheet { min-height: 29rem; overflow: hidden; border: 1px solid var(--color-border); background: var(--color-card); padding: 1.75rem; color: var(--color-foreground); box-shadow: var(--shadow-card); }
-.template-compact { min-height: 0; aspect-ratio: 0.76; padding: 1rem; box-shadow: none; }
+.template-compact { min-height: 0; aspect-ratio: 0.76; padding: 0.85rem; box-shadow: none; }
 .template-topline { height: 0.35rem; width: 4.5rem; background: var(--color-primary); }
 .template-name { margin-top: 1rem; font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
 .template-role { margin-top: 0.25rem; font-size: 0.82rem; font-weight: 700; color: var(--color-primary); }
@@ -195,9 +195,22 @@
 .template-lines i:nth-child(2) { width: 86%; }
 .template-lines i:nth-child(3) { width: 70%; }
 .template-extra { margin-top: 0.85rem; }
+.template-extra-block + .template-extra-block { margin-top: 0.65rem; }
 .template-skills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
 .template-skills span { border: 1px solid var(--color-border); padding: 0.2rem 0.35rem; font-size: 0.55rem; color: var(--color-muted-foreground); }
-.template-compact .template-extra { display: none; }
+.template-compact .template-name { margin-top: 0.65rem; font-size: 1.1rem; }
+.template-compact .template-role { margin-top: 0.15rem; font-size: 0.64rem; }
+.template-compact .template-contact { margin-top: 0.45rem; font-size: 0.5rem; }
+.template-compact .template-rule { margin: 0.65rem 0; }
+.template-compact .template-label { margin-top: 0.5rem; font-size: 0.46rem; }
+.template-compact .template-copy, .template-compact .template-job { margin-top: 0.25rem; font-size: 0.52rem; }
+.template-compact .template-lines { gap: 0.18rem; margin-top: 0.35rem; }
+.template-compact .template-lines i { height: 0.16rem; }
+.template-compact .template-extra { display: block; margin-top: 0.45rem; }
+.template-compact .template-extra-block + .template-extra-block { margin-top: 0.35rem; }
+.template-compact .template-skills { gap: 0.2rem; margin-top: 0.25rem; }
+.template-compact .template-skills span { padding: 0.1rem 0.2rem; font-size: 0.43rem; }
+.template-compact .template-references { display: none; }
 .template-cyan .template-topline { background: var(--color-template-cyan); }
 .template-cyan .template-label, .template-cyan .template-role { color: var(--color-template-cyan); }
 .template-green .template-topline { background: var(--color-template-green); }
