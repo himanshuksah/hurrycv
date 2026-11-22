@@ -23,3 +23,4 @@
 - [x] CV library and editor refinement — status filters, aligned actions, mobile section menu, full preview, and A4 PDF output
 - [x] Admin workspace refinement — review the panel and complete its essential management experience
 - [x] Admin operations workspace — user accounts, template catalogue, content modules, site configuration, diagnostics, and audited privacy-safe administration
+- [ ] Plans and upgrades — Free Forever default plan, Premium upgrade page, and billing-ready account controls
