@@ -28,7 +28,7 @@ import { useState, type ReactNode } from "react";
 
 import { AppHeader, SiteBrand } from "@/components/app-header";
 import { Button } from "@/components/ui/button";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { templates, type Template } from "@/lib/template-data";
 
 export { templates, type Template } from "@/lib/template-data";
@@ -88,7 +88,7 @@ export function ResumePreview({ template, compact = false }: { template: Templat
 }
 
 export function TemplateCard({ template }: { template: Template }) {
-  return <HoverCard openDelay={180} closeDelay={120}><HoverCardTrigger asChild><Link to="/templates/$slug" params={{ slug: template.slug }} className="group block rounded-md border border-border bg-card p-3 transition hover:-translate-y-1 hover:border-primary/40 hover:shadow-card"><ResumePreview template={template} compact /><div className="flex items-start justify-between gap-3 px-1 pb-1 pt-4"><div><p className="font-bold text-foreground">{template.name}</p><p className="mt-1 text-sm text-muted-foreground">{template.category}</p></div><ArrowRight className="mt-1 text-muted-foreground transition group-hover:text-primary" size={18} /></div></Link></HoverCardTrigger><HoverCardContent className="w-[min(26rem,calc(100vw-2rem))] p-3" side="top"><p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-primary">{template.name} preview</p><ResumePreview template={template} /><p className="mt-3 text-sm text-muted-foreground">Click to explore this template.</p></HoverCardContent></HoverCard>;
+  return <Dialog><DialogTrigger asChild><Button type="button" variant="secondary" className="group h-auto w-full justify-start border-border bg-card p-3 text-left transition hover:-translate-y-1 hover:border-primary/40 hover:bg-card hover:shadow-card"><span className="block w-full"><ResumePreview template={template} compact /><span className="flex items-start justify-between gap-3 px-1 pb-1 pt-4"><span><span className="block font-bold text-foreground">{template.name}</span><span className="mt-1 block text-sm font-normal text-muted-foreground">{template.category}</span></span><ArrowRight className="mt-1 text-muted-foreground transition group-hover:text-primary" size={18} /></span></span></Button></DialogTrigger><DialogContent className="max-h-[calc(100vh-2rem)] max-w-2xl overflow-y-auto p-5 sm:p-6"><DialogHeader><p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{template.category} template</p><DialogTitle>{template.name}</DialogTitle><DialogDescription>{template.description}</DialogDescription></DialogHeader><ResumePreview template={template} /><DialogFooter><Button asChild variant="outline"><Link to="/templates/$slug" params={{ slug: template.slug }}>View template details <ArrowRight size={16} /></Link></Button><Button asChild><Link to="/cvs/new">Use this template <ArrowRight size={16} /></Link></Button></DialogFooter></DialogContent></Dialog>;
 }
 
 export function HomePage() {
@@ -117,7 +117,7 @@ export function HomePage() {
 
 function FeatureBlock({ icon, title, copy }: { icon: ReactNode; title: string; copy: string }) { return <div className="border-l-2 border-primary/30 pl-5"><div className="text-primary">{icon}</div><h3 className="mt-4 font-bold text-foreground">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{copy}</p></div>; }
 
-export function TemplatesPage() { return <PublicLayout><section className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionHeading eyebrow="Template gallery" title="Find a layout that feels like you." copy="Browse original, professional layouts. Hover over a card for a closer look, then choose your starting point in the editor." centered /><TemplateGallery /></section></PublicLayout>; }
+export function TemplatesPage() { return <PublicLayout><section className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionHeading eyebrow="Template gallery" title="Find a layout that feels like you." copy="Browse original, professional layouts. Select a card or its arrow for a closer look, then choose your starting point in the editor." centered /><TemplateGallery /></section></PublicLayout>; }
 
 function TemplateGallery() {
   const [activeCategory, setActiveCategory] = useState("All");
