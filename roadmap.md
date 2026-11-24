@@ -24,3 +24,4 @@
 - [x] Admin workspace refinement — review the panel and complete its essential management experience
 - [x] Admin operations workspace — user accounts, template catalogue, content modules, site configuration, diagnostics, and audited privacy-safe administration
 - [x] Plans and upgrades — Free Forever default plan, ₹99/$5 one-time lifetime Premium offer with full template access, currency switching, and billing-ready account controls
+- [ ] Whole-site visual refresh — unified professional presentation across public, account, workspace, and administrator experiences
