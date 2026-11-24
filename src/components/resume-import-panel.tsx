@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, FileSearch, LoaderCircle, UploadCloud } from "lucide-react";
-import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -12,21 +12,20 @@ import { createResumeImport, latestResumeImport, parseResumeImport, type ResumeI
 
 const labels: Record<CVSectionKey, string> = { personal: "Personal details", summary: "Professional summary", experience: "Experience", education: "Education", skills: "Skills", projects: "Projects", certifications: "Certifications", languages: "Languages", awards: "Awards", volunteering: "Volunteer experience", publications: "Publications", references: "References", interests: "Interests", customSections: "Custom sections" };
 
-export function ResumeImportPanel({ cvId, currentDocument, onApply }: { cvId: string; currentDocument: CVDocument; onApply: (document: CVDocument) => void }) {
+export function ResumeImportPanel({ cvId, currentDocument, onApply, initialFile }: { cvId: string; currentDocument: CVDocument; onApply: (document: CVDocument) => void; initialFile?: File | null }) {
   const createImport = useServerFn(createResumeImport);
   const fetchLatest = useServerFn(latestResumeImport);
   const parseImport = useServerFn(parseResumeImport);
   const [record, setRecord] = useState<ResumeImportRecord | null>(null);
   const [selected, setSelected] = useState<CVSectionKey[]>([]);
   const [processing, setProcessing] = useState(false);
+  const initialImportStarted = useRef(false);
 
   useEffect(() => { void fetchLatest({ data: { cvId } }).then(setRecord).catch(() => undefined); }, [cvId, fetchLatest]);
   const available = useMemo(() => record?.document ? cvSectionKeys.filter((section) => hasImportedSection(record.document as CVDocument, section)) : [], [record]);
   useEffect(() => { if (record?.document) setSelected(available); }, [record, available]);
 
-  async function chooseResume(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
+  async function importResume(file: File) {
     if (!file) return;
     const issue = validateResumeFile(file);
     if (issue) { toast.error(issue); return; }
@@ -52,6 +51,18 @@ export function ResumeImportPanel({ cvId, currentDocument, onApply }: { cvId: st
       toast.error(error instanceof Error ? error.message : "Your resume could not be imported.");
     } finally { setProcessing(false); }
   }
+
+  async function chooseResume(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (file) await importResume(file);
+  }
+
+  useEffect(() => {
+    if (!initialFile || initialImportStarted.current) return;
+    initialImportStarted.current = true;
+    void importResume(initialFile);
+  }, [initialFile]);
 
   function toggle(section: CVSectionKey, checked: boolean) {
     setSelected((current) => checked ? [...current, section] : current.filter((item) => item !== section));

@@ -7,12 +7,13 @@ import { templates } from "@/lib/template-data";
 const text = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
 const cvId = (value: unknown) => text(value, 80);
 const convention = (value: unknown) => ["standard", "cv", "resume", "biodata"].includes(text(value, 20)) ? text(value, 20) : "standard";
-const archiveFilter = (value: unknown) => value === "archived" ? "archived" : "active";
+const archiveFilter = (value: unknown) => value === "archived" || value === "all" ? value : "active";
 const selectedTemplate = (value: unknown) => templates.some((template) => template.slug === text(value, 80)) ? text(value, 80) : "atlas";
 
 export const listCVs = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator((input: { archive?: unknown }) => ({ archive: archiveFilter(input.archive) })).handler(async ({ data, context }) => {
   let query = context.supabase.from("cvs").select("id, title, completion, selected_template, target_country, resume_convention, is_public, share_token, archived_at, updated_at").order("updated_at", { ascending: false });
-  query = data.archive === "archived" ? query.not("archived_at", "is", null) : query.is("archived_at", null);
+  if (data.archive === "archived") query = query.not("archived_at", "is", null);
+  if (data.archive === "active") query = query.is("archived_at", null);
   const { data: rows, error } = await query;
   if (error) throw new Error("Your CV library could not be loaded.");
   return rows;

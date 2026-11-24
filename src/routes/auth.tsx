@@ -5,12 +5,12 @@ import { templates } from "@/lib/template-data";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
-  validateSearch: (search: Record<string, unknown>) => ({ ...(typeof search["template"] === "string" && templates.some((item) => item.slug === search["template"]) ? { template: search["template"] } : {}) }),
+  validateSearch: (search: Record<string, unknown>) => ({ ...(typeof search["template"] === "string" && templates.some((item) => item.slug === search["template"]) ? { template: search["template"] } : {}), ...(search["import"] === true ? { import: true } : {}) }),
   head: () => pageHead("Sign in", "Sign in or create your secure HurryCV account.", "/auth", true),
   component: AuthRoute,
 });
 
 function AuthRoute() {
-  const { template } = Route.useSearch();
-  return <AuthPage {...(template ? { selectedTemplate: template } : {})} />;
+  const { template, import: startWithImport } = Route.useSearch();
+  return <AuthPage {...(template ? { selectedTemplate: template } : {})} {...(startWithImport ? { startWithImport: true } : {})} />;
 }

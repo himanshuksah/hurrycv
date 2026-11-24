@@ -20,7 +20,7 @@ function AuthShell({ children }: { children: ReactNode }) {
   return <div className="public-page flex min-h-screen flex-col bg-surface text-foreground"><AppHeader variant="public" /><main className="page-intro flex flex-1 items-center justify-center px-5 py-12 sm:py-16"><div className="w-full max-w-md">{children}</div></main><Footer /></div>;
 }
 
-export function AuthPage({ selectedTemplate }: { selectedTemplate?: string }) {
+export function AuthPage({ selectedTemplate, startWithImport = false }: { selectedTemplate?: string; startWithImport?: boolean }) {
   const navigate = useNavigate();
   const [mode, setMode] = useState<"sign-in" | "sign-up" | "recovery">("sign-in");
   const [name, setName] = useState("");
@@ -37,12 +37,16 @@ export function AuthPage({ selectedTemplate }: { selectedTemplate?: string }) {
       await navigate({ to: "/cvs/new", search: { template: selectedTemplate } });
       return;
     }
+    if (startWithImport) {
+      await navigate({ to: "/dashboard", search: { import: true } });
+      return;
+    }
     await navigate({ to: "/dashboard" });
   }
 
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => { if (data.user) void continueToWorkspace(); });
-  }, [navigate, selectedTemplate]);
+  }, [navigate, selectedTemplate, startWithImport]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
