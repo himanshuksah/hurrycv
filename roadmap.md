@@ -29,3 +29,4 @@
 - [x] CV creation and library flow — choose a template before creating a CV, preserve public template choices through sign-in, and simplify dashboard actions by CV status
 - [x] CV import, sharing, and library controls — blank CV starts, direct upload handoff, public-link/PDF sharing guidance, and All/Live/Draft/Archive filters
 - [x] CV creation and editor polish — compact template chooser, owner-controlled Live status, refined editor workspace, and complete plan guidance
+- [x] Public-page content and responsive refinement — product-specific page details, accessible contact path, and phone-to-desktop layout verification
