@@ -1,5 +1,7 @@
+export const publicSiteOrigin = "https://hurrycv.lovable.app";
+
 export function pageHead(title: string, description: string, path: string, noindex = false) {
-  const url = `https://hurrycv.lovable.app${path}`;
+  const url = `${publicSiteOrigin}${path}`;
   return {
     meta: [
       { title: `${title} | HurryCV` },
