@@ -26,3 +26,4 @@
 - [x] Plans and upgrades — Free Forever default plan, ₹99/$5 one-time lifetime Premium offer with full template access, currency switching, and billing-ready account controls
 - [x] Whole-site visual refresh — unified professional presentation across public, account, workspace, and administrator experiences
 - [x] Production content and responsive readiness — validate every page’s text, content completeness, and search metadata across desktop and mobile
+- [x] CV creation and library flow — choose a template before creating a CV, preserve public template choices through sign-in, and simplify dashboard actions by CV status

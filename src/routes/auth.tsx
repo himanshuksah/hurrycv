@@ -1,5 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AuthPage } from "@/components/auth-pages";
 import { pageHead } from "@/lib/seo";
+import { templates } from "@/lib/template-data";
 
-export const Route = createFileRoute("/auth")({ staticData: { sitemap: false }, head: () => pageHead("Sign in", "Sign in or create your secure HurryCV account.", "/auth", true), component: AuthPage });
+export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
+  validateSearch: (search: Record<string, unknown>) => ({ ...(typeof search["template"] === "string" && templates.some((item) => item.slug === search["template"]) ? { template: search["template"] } : {}) }),
+  head: () => pageHead("Sign in", "Sign in or create your secure HurryCV account.", "/auth", true),
+  component: AuthRoute,
+});
+
+function AuthRoute() {
+  const { template } = Route.useSearch();
+  return <AuthPage {...(template ? { selectedTemplate: template } : {})} />;
+}

@@ -4,6 +4,7 @@ import { CheckCircle2, ChevronLeft, CircleAlert, FilePlus2, Lightbulb, LoaderCir
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { AppHeader } from "@/components/app-header";
+import { ResumePreview } from "@/components/public-site";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,15 +32,15 @@ export function DashboardPage() {
 
 function EmptyLibrary({ onCreate, creating }: { onCreate: () => Promise<void>; creating: boolean }) { return <div className="mt-12 border-y border-border py-16 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-md bg-accent text-primary"><FilePlus2 /></span><h2 className="mt-5 text-xl font-extrabold">Your first CV starts here.</h2><p className="mx-auto mt-2 max-w-md leading-7 text-muted-foreground">Add the essentials first. You can refine every word when you are ready.</p><Button className="mt-6" onClick={() => void onCreate()} disabled={creating}>Create my CV</Button></div>; }
 
-export function NewCVPage({ selectedTemplate = "atlas", startWithImport = false }: { selectedTemplate?: string; startWithImport?: boolean }) {
+export function NewCVPage({ selectedTemplate, startWithImport = false }: { selectedTemplate?: string; startWithImport?: boolean }) {
   const navigate = useNavigate();
   const makeCV = useServerFn(createCV);
   const [title, setTitle] = useState("My CV");
   const [creating, setCreating] = useState(false);
-  const template = templates.find((item) => item.slug === selectedTemplate) ?? templates.find((item) => item.slug === "atlas");
+  const template = selectedTemplate ? templates.find((item) => item.slug === selectedTemplate) : undefined;
   const templateSlug = template?.slug ?? "atlas";
 
-  if (!template) return null;
+  if (!template) return <TemplateSelectionPage startWithImport={startWithImport} />;
 
   async function create() {
     setCreating(true);
@@ -54,6 +55,10 @@ export function NewCVPage({ selectedTemplate = "atlas", startWithImport = false 
   }
 
   return <main className="min-h-screen bg-secondary"><WorkspaceHeader /><section className="mx-auto max-w-xl px-5 py-14"><Link to="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary"><ChevronLeft size={16} />Your CV library</Link><h1 className="mt-8 text-4xl font-extrabold">{startWithImport ? "Bring in your current CV." : `Start with ${template.name}.`}</h1><p className="mt-3 leading-7 text-muted-foreground">{startWithImport ? "Create a fresh CV first. You can then securely upload your PDF or DOCX and choose the details you want to keep." : `Your selected ${template.category.toLowerCase()} template is ready. Give this CV a working name, then personalise every detail.`}</p><div className="mt-8 rounded-md border border-border bg-card p-6 shadow-card"><div className="border-l-2 border-primary pl-4"><p className="text-sm font-bold text-foreground">{template.name}</p><p className="mt-1 text-sm text-muted-foreground">{startWithImport ? "Your details will be ready to review after upload." : template.description}</p></div><Label className="mt-6 block" htmlFor="cv-title">CV name</Label><Input id="cv-title" className="mt-2" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={120} /><Button className="mt-6 w-full" onClick={() => void create()} disabled={creating}>{creating ? "Creating…" : startWithImport ? "Continue to upload" : `Build with ${template.name}`}</Button></div></section></main>;
+}
+
+function TemplateSelectionPage({ startWithImport }: { startWithImport: boolean }) {
+  return <main className="workspace-page min-h-screen bg-surface"><WorkspaceHeader /><section className="mx-auto max-w-7xl px-5 py-10 sm:py-14 lg:px-8"><Link to="/dashboard" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-primary"><ChevronLeft size={16} />Your CV library</Link><div className="mt-8 max-w-2xl"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Choose your template</p><h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{startWithImport ? "Choose a design for your imported CV." : "Choose the design for your new CV."}</h1><p className="mt-3 leading-7 text-muted-foreground">Your details stay editable, so you can focus on a layout that suits your next opportunity.</p></div><div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{templates.map((template) => <Link key={template.slug} to="/cvs/new" search={{ template: template.slug, ...(startWithImport ? { import: true } : {}) }} className="group overflow-hidden border border-border bg-card shadow-card transition hover:-translate-y-1 hover:border-primary hover:shadow-float"><div className="bg-secondary p-4"><ResumePreview template={template} compact complete /></div><div className="flex items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="truncate font-bold">{template.name}</p><p className="mt-1 truncate text-sm text-muted-foreground">{template.category}</p></div><span className="shrink-0 text-sm font-bold text-primary">Choose</span></div></Link>)}</div></section></main>;
 }
 
 export function CVEditorPage({ cvId }: { cvId: string }) {

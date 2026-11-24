@@ -12,6 +12,6 @@ export const Route = createFileRoute("/_authenticated/cvs/new")({
 
 function NewCVRoute() {
   const { template, import: startWithImport } = Route.useSearch();
-  const selectedTemplate = templates.find((item) => item.slug === template)?.slug ?? "atlas";
-  return <NewCVPage selectedTemplate={selectedTemplate} {...(startWithImport ? { startWithImport: true } : {})} />;
+  const selectedTemplate = templates.find((item) => item.slug === template)?.slug;
+  return <NewCVPage {...(selectedTemplate ? { selectedTemplate } : {})} {...(startWithImport ? { startWithImport: true } : {})} />;
 }

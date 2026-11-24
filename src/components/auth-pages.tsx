@@ -20,7 +20,7 @@ function AuthShell({ children }: { children: ReactNode }) {
   return <div className="public-page flex min-h-screen flex-col bg-surface text-foreground"><AppHeader variant="public" /><main className="page-intro flex flex-1 items-center justify-center px-5 py-12 sm:py-16"><div className="w-full max-w-md">{children}</div></main><Footer /></div>;
 }
 
-export function AuthPage() {
+export function AuthPage({ selectedTemplate }: { selectedTemplate?: string }) {
   const navigate = useNavigate();
   const [mode, setMode] = useState<"sign-in" | "sign-up" | "recovery">("sign-in");
   const [name, setName] = useState("");
@@ -32,9 +32,17 @@ export function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
+  async function continueToWorkspace() {
+    if (selectedTemplate) {
+      await navigate({ to: "/cvs/new", search: { template: selectedTemplate } });
+      return;
+    }
+    await navigate({ to: "/dashboard" });
+  }
+
   useEffect(() => {
-    void supabase.auth.getUser().then(({ data }) => { if (data.user) void navigate({ to: "/dashboard", replace: true }); });
-  }, [navigate]);
+    void supabase.auth.getUser().then(({ data }) => { if (data.user) void continueToWorkspace(); });
+  }, [navigate, selectedTemplate]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -59,7 +67,7 @@ export function AuthPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       }
-      await navigate({ to: "/dashboard" });
+      await continueToWorkspace();
     } catch (error) { toast.error(error instanceof Error ? error.message : "We could not complete that request."); } finally { setBusy(false); }
   }
 
@@ -67,7 +75,7 @@ export function AuthPage() {
     setBusy(true);
     const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (result.error) { toast.error(result.error.message); setBusy(false); return; }
-    if (!result.redirected) await navigate({ to: "/dashboard" });
+    if (!result.redirected) await continueToWorkspace();
   }
 
   const title = mode === "sign-up" ? "Create your account" : mode === "recovery" ? "Reset your password" : "Welcome back";
