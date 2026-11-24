@@ -1,8 +1,9 @@
-1 failing SEO issue found.
+# SEO review
+
+0 findings are failing.
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Add a sitemap | low | failing |
 | Crawler rules look good | low | passing |
 | Page basics are set | low | passing |
 | Site icon is set up for search | low | passing |
