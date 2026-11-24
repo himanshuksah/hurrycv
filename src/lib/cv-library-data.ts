@@ -5,6 +5,11 @@ export type CVLibraryItem = {
   is_public: boolean;
 };
 
+/** A CV can go live whenever its owner chooses; completion remains guidance only. */
+export function canMarkCVLive(cv: Pick<CVLibraryItem, "archived_at">): boolean {
+  return !cv.archived_at;
+}
+
 export function matchesCVLibraryFilter(cv: CVLibraryItem, filter: CVLibraryFilter): boolean {
   if (filter === "all") return true;
   if (filter === "archived") return Boolean(cv.archived_at);

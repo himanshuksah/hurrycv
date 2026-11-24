@@ -28,3 +28,4 @@
 - [x] Production content and responsive readiness — validate every page’s text, content completeness, and search metadata across desktop and mobile
 - [x] CV creation and library flow — choose a template before creating a CV, preserve public template choices through sign-in, and simplify dashboard actions by CV status
 - [x] CV import, sharing, and library controls — blank CV starts, direct upload handoff, public-link/PDF sharing guidance, and All/Live/Draft/Archive filters
+- [x] CV creation and editor polish — compact template chooser, owner-controlled Live status, refined editor workspace, and complete plan guidance
