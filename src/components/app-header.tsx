@@ -73,22 +73,22 @@ export function AppHeader({ variant }: { variant: HeaderVariant }) {
   const links = isWorkspace ? workspaceLinks : publicLinks;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
-      <div className={`mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 transition-[height] duration-200 lg:px-8 ${isScrolled ? "h-15" : "h-20"}`}>
+    <header className="app-header sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+      <div className={`mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 transition-[height] duration-200 lg:px-8 ${isScrolled ? "h-16" : "h-22"}`}>
         <div className="flex min-w-0 items-center gap-6">
           <SiteBrand compact={isScrolled} />
         </div>
         <div className="hidden min-w-0 items-center justify-end gap-4 md:flex">
-        <nav className="hidden items-center gap-1 lg:flex" aria-label={isWorkspace ? "Workspace navigation" : "Main navigation"}>
+        <nav className="hidden items-center gap-1 rounded-lg border border-border bg-surface p-1 lg:flex" aria-label={isWorkspace ? "Workspace navigation" : "Main navigation"}>
           {links.map((item) => {
             const Icon = "icon" in item ? item.icon : undefined;
             return (
-              <Link key={item.to} to={item.to} activeOptions={{ exact: item.to === "/dashboard" }} activeProps={{ className: "bg-accent text-primary" }} inactiveProps={{ className: "text-muted-foreground" }} className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition hover:bg-accent hover:text-foreground">
+              <Link key={item.to} to={item.to} activeOptions={{ exact: item.to === "/dashboard" }} activeProps={{ className: "bg-card text-primary shadow-card" }} inactiveProps={{ className: "text-muted-foreground" }} className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition hover:bg-card hover:text-foreground">
                 {Icon ? <Icon size={16} /> : null}{item.label}
               </Link>
             );
           })}
-          {isWorkspace && isAdmin ? <Link to="/admin" activeProps={{ className: "bg-accent text-primary" }} inactiveProps={{ className: "text-muted-foreground" }} className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition hover:bg-accent hover:text-foreground"><ShieldCheck size={16} />Admin</Link> : null}
+          {isWorkspace && isAdmin ? <Link to="/admin" activeProps={{ className: "bg-card text-primary shadow-card" }} inactiveProps={{ className: "text-muted-foreground" }} className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition hover:bg-card hover:text-foreground"><ShieldCheck size={16} />Admin</Link> : null}
         </nav>
         <div className="flex items-center gap-2">
           {isWorkspace ? <div className="group relative"><Button asChild variant="secondary" size="icon" className="h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-background bg-accent p-0 shadow-card ring-1 ring-border"><Link to="/settings" aria-label="Account"><img src={userAvatar || defaultProfileAvatar.url} alt={userAvatar ? "Your profile" : "Default profile"} className="block aspect-square h-full w-full rounded-full object-cover" /></Link></Button><div className="absolute right-0 top-full z-40 hidden w-44 pt-2 group-hover:block group-focus-within:block"><div className="grid border border-border bg-popover p-1 shadow-card"><Link to="/plan" className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium text-popover-foreground hover:bg-accent"><Crown size={16} />Premium plan</Link><Link to="/settings" className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium text-popover-foreground hover:bg-accent"><UserRound size={16} />Settings</Link><Button variant="text" size="sm" className="justify-start rounded-sm px-3 text-destructive hover:bg-accent hover:text-destructive" onClick={() => void signOut()}><LogOut size={16} />Logout</Button></div></div></div> : <><Button asChild variant="text"><Link to="/auth">Sign in</Link></Button><Button asChild><Link to="/templates">Create my CV <Plus size={16} /></Link></Button></>}

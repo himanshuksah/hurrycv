@@ -86,21 +86,21 @@ export function DashboardPage() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-secondary">
+    <main className="workspace-page flex min-h-screen flex-col bg-surface">
       <WorkspaceHeader />
       <section className="border-b border-border bg-background">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-2.5 text-sm text-muted-foreground lg:px-8"><CheckCircle2 size={16} className="text-primary" /><span>Your changes save automatically.</span></div>
       </section>
 
       <section className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 lg:px-8 lg:py-12">
-        <section className="border-b border-border pb-10">
+        <section className="page-intro border-b border-border px-5 py-8 sm:px-7">
           <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
             <div className="min-w-0"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Resume builder</p><h1 className="mt-3 text-3xl font-extrabold tracking-normal sm:text-4xl">Your next opportunity starts here.</h1><p className="mt-3 max-w-xl leading-7 text-muted-foreground">Choose a polished design, add your details, and prepare a CV that is ready to send.</p></div>
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-end"><Button asChild size="large" variant="outline" className="shrink-0"><Link to="/cvs/new" search={{ import: true }}><Upload size={18} />Upload your CV</Link></Button><Button asChild size="large" className="shrink-0"><Link to="/templates"><FilePlus2 size={18} />New CV</Link></Button></div>
           </div>
         </section>
 
-        <section className="py-10">
+        <section className="py-12">
           <div className="flex items-center justify-between gap-4"><div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Start with a design</p><h2 className="mt-2 text-2xl font-extrabold">Sample templates</h2></div><Button asChild variant="text" size="sm" className="shrink-0"><Link to="/templates">See all <ArrowRight size={16} /></Link></Button></div>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <Link to="/cvs/new" className="group grid min-h-72 place-items-center border border-dashed border-border bg-card p-5 text-center transition hover:border-primary hover:bg-accent"><div><span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-accent text-primary transition group-hover:bg-primary group-hover:text-primary-foreground"><FilePlus2 size={20} /></span><p className="mt-4 font-bold">Create blank CV</p><p className="mt-2 text-sm leading-6 text-muted-foreground">Start from a clean page.</p></div></Link>
@@ -108,7 +108,7 @@ export function DashboardPage() {
           </div>
         </section>
 
-        <section className="border-t border-border py-10">
+        <section className="border-t border-border py-12">
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
             <div className="min-w-0"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">My CVs</p><h2 className="mt-2 text-2xl font-extrabold">{view === "live" ? "Live CVs" : view === "draft" ? "Your drafts" : "Archived CVs"}</h2><p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">{view === "live" ? "CVs with an active public link, ready to share." : view === "draft" ? "Keep building, share when you are ready, or store a copy in your archive." : "Restore a CV whenever you need it again."}</p></div>
             <div className="flex w-full rounded-md border border-border bg-card p-1 lg:w-auto"><Button className="flex-1 lg:flex-none" size="sm" variant={view === "live" ? "primary" : "text"} onClick={() => setView("live")}>Live</Button><Button className="flex-1 lg:flex-none" size="sm" variant={view === "draft" ? "primary" : "text"} onClick={() => setView("draft")}>Drafts</Button><Button className="flex-1 lg:flex-none" size="sm" variant={view === "archived" ? "primary" : "text"} onClick={() => setView("archived")}>Archive</Button></div>

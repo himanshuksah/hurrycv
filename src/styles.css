@@ -31,6 +31,7 @@
 
 @theme inline {
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-google: "Google Sans", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -81,8 +82,12 @@
   --color-template-green: var(--template-green);
   --color-template-navy: var(--template-navy);
   --color-template-slate: var(--template-slate);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-brand-soft: var(--brand-soft);
   --shadow-brand: var(--shadow-brand);
   --shadow-card: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
 }
 
 :root {
@@ -128,8 +133,12 @@
   --template-green: oklch(0.5 0.12 155);
   --template-navy: oklch(0.32 0.07 254);
   --template-slate: oklch(0.4 0.02 258);
-  --shadow-brand: 0 12px 28px -16px oklch(0.55 0.218 258 / 0.6);
-  --shadow-card: 0 20px 42px -28px oklch(0.21 0.028 262 / 0.34);
+  --surface: oklch(0.985 0.008 250);
+  --surface-strong: oklch(0.955 0.018 250);
+  --brand-soft: oklch(0.95 0.032 258);
+  --shadow-brand: 0 15px 30px -18px oklch(0.55 0.218 258 / 0.7);
+  --shadow-card: 0 18px 45px -30px oklch(0.21 0.028 262 / 0.38);
+  --shadow-float: 0 24px 60px -36px oklch(0.21 0.028 262 / 0.48);
 }
 
 .dark {
@@ -165,6 +174,10 @@
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.551 0.027 264.364);
+  --surface: oklch(0.16 0.035 264);
+  --surface-strong: oklch(0.208 0.042 265.755);
+  --brand-soft: oklch(0.28 0.08 258);
+  --shadow-float: 0 24px 60px -36px oklch(0 0 0 / 0.7);
 }
 
 @layer base {
@@ -176,8 +189,21 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
   }
+
+  h1, h2, h3 { font-family: var(--font-display); }
 }
+
+.app-header { box-shadow: 0 1px 0 color-mix(in oklab, var(--color-border) 72%, transparent); }
+.public-page { background: var(--color-background); }
+.page-intro { background: linear-gradient(105deg, var(--color-surface) 0%, var(--color-background) 68%); }
+.content-panel { border: 1px solid var(--color-border); background: var(--color-card); box-shadow: var(--shadow-card); }
+.soft-panel { border: 1px solid var(--color-border); background: var(--color-surface); }
+.workspace-page, .admin-console { background: var(--color-surface); }
+.workspace-page > section:first-of-type, .admin-console > section:first-of-type { background: var(--color-background); }
+.workspace-page h1, .admin-console h1 { font-family: var(--font-display); }
+.template-sheet { border-radius: 0.375rem; }
 
 .template-sheet { min-height: 29rem; overflow: hidden; border: 1px solid var(--color-border); background: var(--color-card); padding: 1.75rem; color: var(--color-foreground); box-shadow: var(--shadow-card); }
 .template-compact { min-height: 0; aspect-ratio: 0.76; padding: 0.85rem; box-shadow: none; }

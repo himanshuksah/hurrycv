@@ -17,7 +17,7 @@ function GoogleMark() {
 }
 
 function AuthShell({ children }: { children: ReactNode }) {
-  return <div className="flex min-h-screen flex-col bg-secondary text-foreground"><AppHeader variant="public" /><main className="flex flex-1 items-center justify-center px-5 py-12 sm:py-16"><div className="w-full max-w-md">{children}</div></main><Footer /></div>;
+  return <div className="public-page flex min-h-screen flex-col bg-surface text-foreground"><AppHeader variant="public" /><main className="page-intro flex flex-1 items-center justify-center px-5 py-12 sm:py-16"><div className="w-full max-w-md">{children}</div></main><Footer /></div>;
 }
 
 export function AuthPage() {
