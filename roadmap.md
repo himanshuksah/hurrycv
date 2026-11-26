@@ -30,3 +30,4 @@
 - [x] CV import, sharing, and library controls — blank CV starts, direct upload handoff, public-link/PDF sharing guidance, and All/Live/Draft/Archive filters
 - [x] CV creation and editor polish — compact template chooser, owner-controlled Live status, refined editor workspace, and complete plan guidance
 - [x] Public-page content and responsive refinement — product-specific page details, accessible contact path, and phone-to-desktop layout verification
+- [x] About page refinement — complete HurryCV product story, privacy controls, practical capabilities, and Technical Himanshu attribution
