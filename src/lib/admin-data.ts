@@ -28,6 +28,10 @@ export function normalizeMembershipPlan(value: unknown): MembershipPlan {
   return allowed(value, membershipPlans, "free");
 }
 
+export function membershipPlanAction(plan: MembershipPlan): "assign" | "revoke" {
+  return plan === "premium" ? "revoke" : "assign";
+}
+
 export function normalizeTemplateInput(value: Record<string, unknown>) {
   return {
     id: clean(value["id"], 80),
