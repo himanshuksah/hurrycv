@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { exceptionalAccessExpiry, isExceptionalAccessValid, normalizeAccountStatus, normalizeMembershipPlan, normalizeTemplateInput } from "@/lib/admin-data";
+import { exceptionalAccessExpiry, isAdminInviteValid, isExceptionalAccessValid, normalizeAccountStatus, normalizeAdminInviteInput, normalizeMembershipPlan, normalizeTemplateInput } from "@/lib/admin-data";
 import { readDocument } from "@/lib/cv-data";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
@@ -26,29 +26,31 @@ async function recordActivity(actorId: string, action: string, entityType: strin
 export const getAdminDashboard = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await assertAdministrator(context);
   const supabaseAdmin = await adminClient();
-  const [{ data: authData, error: usersError }, { data: profiles, error: profilesError }, cvs, downloads, { data: downloadRows, error: downloadRowsError }, imports, { data: templates, error: templatesError }, { data: activity }] = await Promise.all([
+  const [{ data: authData, error: usersError }, { data: profiles, error: profilesError }, cvs, downloads, imports, { data: templates, error: templatesError }, { data: activity }] = await Promise.all([
     supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
     supabaseAdmin.from("profiles").select("id, account_status, last_active_at, plan_key"),
-    supabaseAdmin.from("cvs").select("id", { count: "exact", head: true }),
+    supabaseAdmin.from("cvs").select("selected_template"),
     supabaseAdmin.from("cv_download_events").select("id", { count: "exact", head: true }),
-    supabaseAdmin.from("cv_download_events").select("template_slug"),
     supabaseAdmin.from("resume_imports").select("id", { count: "exact", head: true }),
     supabaseAdmin.from("cv_templates").select("name, is_published, is_featured"),
     supabaseAdmin.from("activity_logs").select("id, action, entity_type, created_at").order("created_at", { ascending: false }).limit(5),
   ]);
-  if (usersError || profilesError || cvs.error || downloads.error || downloadRowsError || imports.error || templatesError) throw new Error("Administrator statistics could not be loaded.");
+  if (usersError || profilesError || cvs.error || downloads.error || imports.error || templatesError) throw new Error("Administrator statistics could not be loaded.");
   const profileStatus = new Map((profiles ?? []).map((profile) => [profile.id, profile.account_status]));
   const premiumMembers = (profiles ?? []).filter((profile) => profile.plan_key === "premium").length;
   const managedTemplates = templates ?? [];
-  const downloadCounts = new Map<string, number>();
-  for (const row of downloadRows ?? []) downloadCounts.set(row.template_slug, (downloadCounts.get(row.template_slug) ?? 0) + 1);
-  const popularTemplates = [...downloadCounts.entries()].sort((first, second) => second[1] - first[1]).slice(0, 3).map(([name, downloads]) => ({ name, downloads }));
+  const templateUseCounts = new Map<string, number>();
+  for (const row of cvs.data ?? []) templateUseCounts.set(row.selected_template, (templateUseCounts.get(row.selected_template) ?? 0) + 1);
+  const popularTemplates = [...templateUseCounts.entries()].sort((first, second) => second[1] - first[1]).slice(0, 3).map(([name, uses]) => ({ name, uses }));
+  const totalUsers = authData.users.length;
   return {
-    totalUsers: authData.users.length,
+    totalUsers,
     activeUsers: authData.users.filter((user) => profileStatus.get(user.id) === "active").length,
     premiumMembers,
-    freeMembers: Math.max(0, authData.users.length - premiumMembers),
-    totalCVs: cvs.count ?? 0,
+    premiumConversionRate: totalUsers ? Math.round((premiumMembers / totalUsers) * 100) : 0,
+    freeMembers: Math.max(0, totalUsers - premiumMembers),
+    totalCVs: (cvs.data ?? []).length,
+    templatesUsed: templateUseCounts.size,
     totalDownloads: downloads.count ?? 0,
     totalDocuments: imports.count ?? 0,
     publishedTemplates: managedTemplates.filter((template) => template.is_published).length,
@@ -73,6 +75,24 @@ export const listAdminUsers = createServerFn({ method: "POST" }).middleware([req
     const profile = profileById.get(user.id);
     return { id: user.id, email: user.email ?? "", displayName: profile?.display_name ?? "", status: profile?.account_status ?? "active", role: roleById.get(user.id) ?? "user", planKey: profile?.plan_key === "premium" ? "premium" : "free", planUpdatedAt: profile?.plan_updated_at ?? null, createdAt: user.created_at, lastSignInAt: user.last_sign_in_at ?? null, lastActiveAt: profile?.last_active_at ?? null };
   }).filter((user) => (!data.status || user.status === data.status) && (!data.query || `${user.email} ${user.displayName} ${user.role}`.toLocaleLowerCase().includes(data.query)));
+});
+
+export const createAdminUser = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: Record<string, unknown>) => normalizeAdminInviteInput(input)).handler(async ({ data, context }) => {
+  await assertAdministrator(context);
+  if (!isAdminInviteValid(data)) throw new Error("Enter a name and valid email address.");
+  const supabaseAdmin = await adminClient();
+  const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({ email: data.email, password: data.password, email_confirm: true, user_metadata: { display_name: data.displayName } });
+  const invitedUser = created.user;
+  if (createError || !invitedUser) throw new Error("This account could not be created. The email may already be registered.");
+  const now = new Date().toISOString();
+  const { error: profileError } = await supabaseAdmin.from("profiles").upsert({ id: invitedUser.id, display_name: data.displayName, account_status: "active", plan_key: data.plan, plan_updated_at: now, last_active_at: now }, { onConflict: "id" });
+  if (profileError) throw new Error("The invited account could not be prepared.");
+  const { error: removeRoleError } = await supabaseAdmin.from("user_roles").delete().eq("user_id", invitedUser.id);
+  if (removeRoleError) throw new Error("The invited account role could not be prepared.");
+  const { error: roleError } = await supabaseAdmin.from("user_roles").insert({ user_id: invitedUser.id, role: data.role });
+  if (roleError) throw new Error("The invited account role could not be saved.");
+  await recordActivity(context.userId, "created", "user_account", invitedUser.id, { email: data.email, plan: data.plan, role: data.role });
+  return { id: invitedUser.id, email: data.email, displayName: data.displayName };
 });
 
 export const updateAdminUser = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown; status: unknown; role: unknown }) => ({ id: identifier(input.id), status: normalizeAccountStatus(input.status), role: userRole(input.role) })).handler(async ({ data, context }) => {

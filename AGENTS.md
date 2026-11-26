@@ -50,4 +50,5 @@ use the editor.
 - Keep a chosen public template in the CV creation request so the new owner-scoped CV begins with the design the user selected.
 - Keep administrative account, catalogue, and content operations inside administrator-verified server functions; private CV content requires a short, reasoned, audited exceptional-access grant.
 - Keep plan entitlements server-managed on the account profile; the browser may only request an upgrade, while verified administrators approve access.
+- Keep administrator invitations and catalogue updates in administrator-verified server functions; derive admin template thumbnails from the shared browser-safe preview renderer so no manual thumbnail asset is required.
 - Keep a selected resume file only in browser memory for the immediate dashboard-to-editor import handoff; the editor performs the authenticated private upload.

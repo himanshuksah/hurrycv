@@ -11,6 +11,7 @@ export type MembershipPlan = (typeof membershipPlans)[number];
 export type TemplateLayout = (typeof templateLayouts)[number];
 export type TemplateAccent = (typeof templateAccents)[number];
 export type TemplateAccessLevel = (typeof templateAccessLevels)[number];
+export type AdminInviteInput = { displayName: string; email: string; password: string; plan: MembershipPlan; role: "admin" | "user" };
 
 const clean = (value: unknown, maximum: number) => typeof value === "string" ? value.trim().slice(0, maximum) : "";
 const slugify = (value: unknown) => clean(value, 80).toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -28,8 +29,24 @@ export function normalizeMembershipPlan(value: unknown): MembershipPlan {
   return allowed(value, membershipPlans, "free");
 }
 
+export function normalizeAdminInviteInput(value: Record<string, unknown>): AdminInviteInput {
+  const displayName = clean(value["displayName"], 100);
+  const email = clean(value["email"], 254).toLocaleLowerCase();
+  const password = clean(value["password"], 72);
+  return { displayName, email, password, plan: normalizeMembershipPlan(value["plan"]), role: value["role"] === "admin" ? "admin" : "user" };
+}
+
+export function isAdminInviteValid(value: AdminInviteInput): boolean {
+  return value.displayName.length >= 2 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email) && value.password.length >= 8;
+}
+
 export function membershipPlanAction(plan: MembershipPlan): "assign" | "revoke" {
   return plan === "premium" ? "revoke" : "assign";
+}
+
+export function adminTemplatePreview(value: Record<string, unknown>) {
+  const normalized = normalizeTemplateInput(value);
+  return { slug: normalized.slug || "template-preview", name: normalized.name || "New template", category: "Custom", description: "Administrator template preview", access: normalized.accessLevel, accent: normalized.accent, layout: normalized.layout };
 }
 
 export function normalizeTemplateInput(value: Record<string, unknown>) {

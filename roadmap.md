@@ -37,3 +37,5 @@
 
 - [x] Shared footer credit — consistent legal links and Technical Himanshu attribution across public and signed-in pages
 - [x] Plan access enforcement — one-CV/three-template Free Forever access, unlimited Premium access, protected-template watermark, and template filters
+
+- [x] Admin workflow upgrade — dashboard metrics, secure user invitations, and automatic template previews

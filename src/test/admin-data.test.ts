@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { adminCVDeleteConfirmation, adminResumeDeleteConfirmation, exceptionalAccessExpiry, isAdminDeleteConfirmed, isExceptionalAccessValid, membershipPlanAction, normalizeAccountStatus, normalizeMembershipPlan, normalizeTemplateInput } from "@/lib/admin-data";
+import { adminCVDeleteConfirmation, adminResumeDeleteConfirmation, adminTemplatePreview, exceptionalAccessExpiry, isAdminDeleteConfirmed, isAdminInviteValid, isExceptionalAccessValid, membershipPlanAction, normalizeAccountStatus, normalizeAdminInviteInput, normalizeMembershipPlan, normalizeTemplateInput } from "@/lib/admin-data";
 
 describe("administrator removal confirmations", () => {
   it("requires DELETE CV to remove a CV", () => {
@@ -28,9 +28,17 @@ describe("administrator account and template rules", () => {
     expect(membershipPlanAction("premium")).toBe("revoke");
   });
 
+  it("validates an administrator-created invitation with a plan and role", () => {
+    const invitation = normalizeAdminInviteInput({ displayName: "Asha Patel", email: "ASHA@example.com", password: "securepass123", plan: "premium", role: "admin" });
+    expect(invitation).toEqual({ displayName: "Asha Patel", email: "asha@example.com", password: "securepass123", plan: "premium", role: "admin" });
+    expect(isAdminInviteValid(invitation)).toBe(true);
+    expect(isAdminInviteValid(normalizeAdminInviteInput({ displayName: "A", email: "not-an-email", password: "short" }))).toBe(false);
+  });
+
   it("keeps template configuration within supported design options", () => {
     expect(normalizeTemplateInput({ name: "Focused CV", layout: "executive", accent: "navy", accessLevel: "premium", isPublished: true })).toMatchObject({ slug: "focused-cv", layout: "executive", accent: "navy", accessLevel: "premium", isPublished: true });
     expect(normalizeTemplateInput({ name: "Focused CV", layout: "poster", accent: "pink", accessLevel: "trial" })).toMatchObject({ layout: "sidebar", accent: "blue", accessLevel: "free" });
+    expect(adminTemplatePreview({ name: "Focused CV", layout: "executive", accent: "navy", accessLevel: "premium" })).toMatchObject({ name: "Focused CV", layout: "executive", accent: "navy", access: "premium" });
   });
 
   it("expires exceptional private-CV access after fifteen minutes", () => {
