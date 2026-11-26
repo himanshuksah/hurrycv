@@ -34,3 +34,5 @@
 - [x] Contact page refinement — working email form, support details, and Technical Himanshu social links
 - [x] Plan page refinement — complete private plan guide, transparent Premium request flow, and account-page metadata
 - [x] Pricing page refinement — complete public plan comparison, transparent upgrade guide, FAQs, and search metadata
+
+- [x] Shared footer credit — consistent legal links and Technical Himanshu attribution across public and signed-in pages
