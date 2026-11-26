@@ -33,3 +33,4 @@
 - [x] About page refinement — complete HurryCV product story, privacy controls, practical capabilities, and Technical Himanshu attribution
 - [x] Contact page refinement — working email form, support details, and Technical Himanshu social links
 - [x] Plan page refinement — complete private plan guide, transparent Premium request flow, and account-page metadata
+- [x] Pricing page refinement — complete public plan comparison, transparent upgrade guide, FAQs, and search metadata
