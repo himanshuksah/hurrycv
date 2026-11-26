@@ -14,10 +14,14 @@ import {
   FilePenLine,
   FileSearch,
   FileText,
+  Github,
+  Globe,
   HeartHandshake,
   Info,
+  Instagram,
   Layers3,
   LockKeyhole,
+  Mail,
   MessageCircleMore,
   MessagesSquare,
   Plug,
@@ -31,12 +35,15 @@ import {
   Wrench,
   Youtube,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
 import { AppHeader, SiteBrand } from "@/components/app-header";
 import { CurrencySwitcher, useCurrencyPreference } from "@/components/currency-switcher";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { currencyOptions, freePlanPrice, premiumLifetimePrice } from "@/lib/currency-data";
 import { templates, type Template } from "@/lib/template-data";
 
@@ -225,14 +232,33 @@ function AboutPrinciple({ number, title, copy }: { number: string; title: string
 function AboutCapability({ icon, title, copy }: { icon: ReactNode; title: string; copy: string }) { return <article className="border-l-2 border-primary bg-background p-5"><span className="text-primary">{icon}</span><h3 className="mt-4 font-extrabold text-foreground">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{copy}</p></article>; }
 
 export function ContactPage() {
+  const [formStatus, setFormStatus] = useState("");
+
+  function openSupportEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") ?? "").trim();
+    const email = String(form.get("email") ?? "").trim();
+    const subject = String(form.get("subject") ?? "General question").trim();
+    const message = String(form.get("message") ?? "").trim();
+    const emailSubject = `HurryCV support: ${subject}`;
+    const emailBody = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+    window.location.href = `mailto:support@hurrycv.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+    setFormStatus("Your email app is opening with your message ready to send.");
+  }
+
   return <PublicLayout>
-    <section className="border-b border-border bg-secondary"><div className="mx-auto max-w-7xl px-5 py-16 lg:px-8"><SectionHeading eyebrow="Contact HurryCV" title="Get help with your HurryCV account or CV." copy="For product questions, account support, template feedback, or a problem using HurryCV, email the team with the details of what you need." /></div></section>
-    <section className="mx-auto grid max-w-7xl gap-10 px-5 py-16 lg:grid-cols-[0.8fr_1.2fr] lg:px-8"><aside className="border-l-2 border-primary pl-5"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Before you write</p><h2 className="mt-3 text-2xl font-extrabold">The FAQ answers common CV questions.</h2><p className="mt-3 leading-7 text-muted-foreground">Find guidance on choosing templates, importing an existing CV, changing details, setting a CV Live, sharing, and downloading a PDF.</p><Button asChild className="mt-6" variant="outline"><Link to="/faq">Read the FAQ <ArrowRight size={16} /></Link></Button></aside><div className="border border-border bg-card p-7"><MessageCircleMore className="text-primary" size={26} /><h2 className="mt-5 text-2xl font-extrabold">Email HurryCV support</h2><p className="mt-3 max-w-xl leading-7 text-muted-foreground">Include the email address on your account, the page you were using, and a short description of the issue or question. Do not send passwords or sensitive personal documents by email.</p><Button asChild className="mt-7" size="large"><a href="mailto:support@technicalhimanshu.in">support@technicalhimanshu.in <ArrowRight size={18} /></a></Button></div></section>
+    <section className="border-b border-border bg-secondary"><div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 lg:grid-cols-[1fr_0.7fr] lg:items-end lg:px-8"><SectionHeading eyebrow="Contact HurryCV" title="Helpful support for every step of your CV journey." copy="Use the contact form for account help, CV questions, template feedback, plan support, or anything that makes building your CV harder than it should be." /><p className="border-l-2 border-primary pl-5 text-sm leading-7 text-muted-foreground">For your security, never include passwords, payment details, or full sensitive documents in an email.</p></div></section>
+    <section className="mx-auto grid max-w-7xl gap-10 px-5 py-16 lg:grid-cols-[0.82fr_1.18fr] lg:px-8"><aside className="space-y-8"><div className="border-l-2 border-primary pl-5"><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Before you write</p><h2 className="mt-3 text-2xl font-extrabold">The FAQ may already have the answer.</h2><p className="mt-3 leading-7 text-muted-foreground">Find guidance on templates, importing a CV, editing sections, marking a CV Live, sharing, downloading, and account plans.</p><Button asChild className="mt-6" variant="outline"><Link to="/faq">Read the FAQ <ArrowRight size={16} /></Link></Button></div><div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Contact details</p><div className="mt-4 grid gap-3"><ContactLink icon={<Mail size={18} />} label="Email support" value="support@hurrycv.com" href="mailto:support@hurrycv.com" /><ContactLink icon={<Globe size={18} />} label="Website" value="technicalhimanshu.in" href="https://technicalhimanshu.in" /></div></div><div><p className="text-sm font-bold uppercase tracking-[0.14em] text-primary">Follow Technical Himanshu</p><div className="mt-4 flex flex-wrap gap-2"><SocialLink icon={<Instagram size={18} />} label="Instagram" href="https://www.instagram.com/technicalhimanshu" /><SocialLink icon={<Github size={18} />} label="GitHub" href="https://github.com/himanshuksah" /></div></div></aside><div className="border border-border bg-card p-6 shadow-card sm:p-8"><MessageCircleMore className="text-primary" size={27} /><h2 className="mt-5 text-2xl font-extrabold">Send a message</h2><p className="mt-3 max-w-xl leading-7 text-muted-foreground">Complete this form and your email app will open with the message addressed to HurryCV support.</p><form className="mt-7 grid gap-5" onSubmit={openSupportEmail}><div className="grid gap-5 sm:grid-cols-2"><div className="grid gap-2"><Label htmlFor="contact-name">Your name</Label><Input id="contact-name" name="name" autoComplete="name" required placeholder="Your name" /></div><div className="grid gap-2"><Label htmlFor="contact-email">Email address</Label><Input id="contact-email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" /></div></div><div className="grid gap-2"><Label htmlFor="contact-subject">What can we help with?</Label><Input id="contact-subject" name="subject" required placeholder="For example: I need help importing my CV" /></div><div className="grid gap-2"><Label htmlFor="contact-message">Your message</Label><Textarea id="contact-message" name="message" required className="min-h-36 resize-y" placeholder="Tell us what happened and which page you were using." /></div><div className="flex flex-wrap items-center gap-4"><Button type="submit" size="large">Email HurryCV support <ArrowRight size={18} /></Button>{formStatus ? <p className="text-sm font-medium text-primary" role="status">{formStatus}</p> : null}</div></form></div></section>
     <section className="border-y border-border bg-secondary"><div className="mx-auto grid max-w-7xl gap-5 px-5 py-10 text-sm sm:grid-cols-3 lg:px-8"><ContactReason title="Using HurryCV" copy="Ask for help with creating, editing, downloading, or sharing your CV." /><ContactReason title="Templates and plans" copy="Send feedback about templates or ask about Free Forever and Premium access." /><ContactReason title="Account questions" copy="Tell us about sign-in, profile, privacy, or account-access issues." /></div></section>
   </PublicLayout>;
 }
 
 function ContactReason({ title, copy }: { title: string; copy: string }) { return <div><h2 className="font-extrabold text-foreground">{title}</h2><p className="mt-2 leading-6 text-muted-foreground">{copy}</p></div>; }
+
+function ContactLink({ icon, label, value, href }: { icon: ReactNode; label: string; value: string; href: string }) { return <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noreferrer" : undefined} className="flex items-center gap-3 border border-border bg-card p-4 text-sm transition hover:border-primary/40 hover:text-primary"><span className="text-primary">{icon}</span><span><span className="block font-bold text-foreground">{label}</span><span className="mt-1 block text-muted-foreground">{value}</span></span></a>; }
+
+function SocialLink({ icon, label, href }: { icon: ReactNode; label: string; href: string }) { return <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 border border-border bg-card px-4 py-3 text-sm font-bold text-foreground transition hover:border-primary/40 hover:text-primary"><span className="text-primary">{icon}</span>{label}</a>; }
 
 export function FaqPage() {
   const faqs = [
