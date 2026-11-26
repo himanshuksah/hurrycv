@@ -39,4 +39,4 @@
 - [x] Plan access enforcement — one-CV/three-template Free Forever access, unlimited Premium access, protected-template watermark, and template filters
 
 - [x] Admin workflow upgrade — dashboard metrics, secure user invitations, and automatic template previews
-- [ ] Admin users page refinement — place a clear Create User action within the Users area and align its design with the administrator panel
+- [x] Admin users page refinement — place a clear Create User action within the Users area and align its design with the administrator panel
