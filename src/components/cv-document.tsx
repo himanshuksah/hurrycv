@@ -5,7 +5,7 @@ const sectionLabels: Record<CVSectionKey, string> = {
   personal: "Personal details", summary: "Professional summary", experience: "Experience", education: "Education", skills: "Skills", projects: "Projects", certifications: "Certifications", languages: "Languages", awards: "Awards", volunteering: "Volunteer experience", publications: "Publications", references: "References", interests: "Interests", customSections: "Custom sections",
 };
 
-export function CVDocumentPreview({ template, document, photoUrl, previewMode = false }: { template: Template; document: CVDocument; photoUrl: string | null; previewMode?: boolean }) {
+export function CVDocumentPreview({ template, document, photoUrl, previewMode = false, watermarked = false }: { template: Template; document: CVDocument; photoUrl: string | null; previewMode?: boolean; watermarked?: boolean }) {
   const visible = (section: CVSectionKey) => !document.design.hiddenSections.includes(section);
   const accent = { blue: "border-primary", cyan: "border-template-cyan", green: "border-template-green", navy: "border-template-navy", slate: "border-template-slate" }[document.design.accent];
   const padding = document.design.density === "compact" ? "p-6" : "p-8 sm:p-10";
@@ -13,7 +13,7 @@ export function CVDocumentPreview({ template, document, photoUrl, previewMode = 
   const centered = document.design.headerAlignment === "center";
   const paper = document.design.pageSize === "letter" ? "cv-page-letter" : "cv-page-a4";
 
-  return <div className="cv-print-surface" data-cv-pdf><article className={`cv-document cv-layout-${template.layout} min-h-[680px] border-t-8 border border-border bg-card shadow-card ${accent} ${padding} ${font} ${paper} ${previewMode ? "cv-print-preview" : ""} ${template.layout === "sidebar" ? "border-l-[1.35rem]" : ""}`}><CVHeader template={template} document={document} photoUrl={photoUrl} centered={centered} />{document.design.sectionOrder.map((section) => visible(section) ? <PreviewSection key={section} section={section} document={document} /> : null)}</article></div>;
+  return <div className="cv-print-surface" data-cv-pdf><article className={`cv-document relative cv-layout-${template.layout} min-h-[680px] border-t-8 border border-border bg-card shadow-card ${accent} ${padding} ${font} ${paper} ${previewMode ? "cv-print-preview" : ""} ${template.layout === "sidebar" ? "border-l-[1.35rem]" : ""}`}>{watermarked ? <div className="cv-premium-watermark" aria-hidden="true"><span>PREMIUM TEMPLATE</span></div> : null}<CVHeader template={template} document={document} photoUrl={photoUrl} centered={centered} />{document.design.sectionOrder.map((section) => visible(section) ? <PreviewSection key={section} section={section} document={document} /> : null)}</article></div>;
 }
 
 function CVHeader({ template, document, photoUrl, centered }: { template: Template; document: CVDocument; photoUrl: string | null; centered: boolean }) {

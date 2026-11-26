@@ -53,7 +53,7 @@ export function DashboardPage({ openImport = false }: { openImport?: boolean }) 
       const copy = await copyCV({ data: { id } });
       toast.success("A new CV copy is ready.");
       await navigate({ to: "/cvs/$cvId/edit", params: { cvId: copy.id } });
-    } catch { toast.error("This CV could not be duplicated."); }
+    } catch (error) { toast.error(error instanceof Error ? error.message : "This CV could not be duplicated."); }
     finally { setBusyId(null); }
   }
 
@@ -91,7 +91,7 @@ export function DashboardPage({ openImport = false }: { openImport?: boolean }) 
       setPendingResumeFile(resumeFile);
       const cv = await makeCV({ data: { title: resumeFile.name.replace(/\.(pdf|docx)$/i, "") || "Imported CV" } });
       await navigate({ to: "/cvs/$cvId/edit", params: { cvId: cv.id }, search: { import: true } });
-    } catch { toast.error("Your imported CV workspace could not be created."); }
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Your imported CV workspace could not be created."); }
     finally { setCreatingImport(false); }
   }
 

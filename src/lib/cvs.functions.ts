@@ -1,7 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 import { asJson, blankDocument, cvCompletion, readDocument, readSuggestions, type CVDocument, type SuggestionSet } from "@/lib/cv-data";
 import { isShareEmail, normalizeShareEmail } from "@/lib/cv-sharing-data";
+import { canCreateCV, canDownloadTemplate, normalizePlanKey } from "@/lib/plan-data";
 import { templates } from "@/lib/template-data";
 
 const text = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -9,6 +12,25 @@ const cvId = (value: unknown) => text(value, 80);
 const convention = (value: unknown) => ["standard", "cv", "resume", "biodata"].includes(text(value, 20)) ? text(value, 20) : "standard";
 const archiveFilter = (value: unknown) => value === "archived" || value === "all" ? value : "active";
 const selectedTemplate = (value: unknown) => templates.some((template) => template.slug === text(value, 80)) ? text(value, 80) : "atlas";
+
+const templateAccess = (slug: string) => templates.find((template) => template.slug === slug)?.access ?? "free";
+
+type OwnerContext = { supabase: SupabaseClient<Database>; userId: string };
+
+async function ownerPlan(context: OwnerContext) {
+  const { data: profile, error } = await context.supabase.from("profiles").select("plan_key").eq("id", context.userId).maybeSingle();
+  if (error) throw new Error("Your plan access could not be verified.");
+  return normalizePlanKey(profile?.plan_key);
+}
+
+async function assertCanCreateCV(context: OwnerContext) {
+  const plan = await ownerPlan(context);
+  if (plan === "premium") return plan;
+  const { count, error } = await context.supabase.from("cvs").select("id", { count: "exact", head: true });
+  if (error) throw new Error("Your CV limit could not be checked.");
+  if (!canCreateCV(plan, count ?? 0)) throw new Error("Free Forever includes one CV. Upgrade to Premium for unlimited CVs.");
+  return plan;
+}
 
 export const listCVs = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator((input: { archive?: unknown }) => ({ archive: archiveFilter(input.archive) })).handler(async ({ data, context }) => {
   let query = context.supabase.from("cvs").select("id, title, completion, selected_template, target_country, resume_convention, is_public, share_token, archived_at, updated_at").order("updated_at", { ascending: false });
@@ -20,6 +42,7 @@ export const listCVs = createServerFn({ method: "GET" }).middleware([requireSupa
 });
 
 export const createCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { title?: unknown; targetCountry?: unknown; resumeConvention?: unknown; selectedTemplate?: unknown }) => ({ title: text(input.title, 120) || "Untitled CV", targetCountry: text(input.targetCountry, 100), resumeConvention: convention(input.resumeConvention), selectedTemplate: selectedTemplate(input.selectedTemplate) })).handler(async ({ data, context }) => {
+  await assertCanCreateCV(context);
   const document = blankDocument();
   const { data: saved, error } = await context.supabase.from("cvs").insert({ owner_id: context.userId, title: data.title, document: asJson(document), completion: cvCompletion(document), target_country: data.targetCountry, resume_convention: data.resumeConvention, selected_template: data.selectedTemplate }).select("id").single();
   if (error) throw new Error("Your new CV could not be created.");
@@ -28,9 +51,12 @@ export const createCV = createServerFn({ method: "POST" }).middleware([requireSu
 
 export const getCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: cvId(input.id) })).handler(async ({ data, context }) => {
   if (!data.id) throw new Error("This CV is unavailable.");
-  const { data: saved, error } = await context.supabase.from("cvs").select("id, title, document, completion, selected_template, target_country, resume_convention, is_public, share_token, updated_at").eq("id", data.id).is("archived_at", null).maybeSingle();
+  const [{ data: saved, error }, plan] = await Promise.all([
+    context.supabase.from("cvs").select("id, title, document, completion, selected_template, target_country, resume_convention, is_public, share_token, updated_at").eq("id", data.id).is("archived_at", null).maybeSingle(),
+    ownerPlan(context),
+  ]);
   if (error || !saved) throw new Error("This CV is unavailable.");
-  return { ...saved, document: readDocument(saved.document) };
+  return { ...saved, plan, canDownload: canDownloadTemplate(plan, templateAccess(saved.selected_template)), document: readDocument(saved.document) };
 });
 
 export const saveCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown; title: unknown; document: unknown; targetCountry?: unknown; resumeConvention?: unknown; selectedTemplate?: unknown }) => {
@@ -46,6 +72,7 @@ export const saveCV = createServerFn({ method: "POST" }).middleware([requireSupa
 
 export const duplicateCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: cvId(input.id) })).handler(async ({ data, context }) => {
   if (!data.id) throw new Error("This CV is unavailable.");
+  await assertCanCreateCV(context);
   const { data: source, error: sourceError } = await context.supabase.from("cvs").select("title, document, completion, selected_template, target_country, resume_convention").eq("id", data.id).is("archived_at", null).maybeSingle();
   if (sourceError || !source) throw new Error("This CV is unavailable.");
   const { data: copy, error } = await context.supabase.from("cvs").insert({ owner_id: context.userId, title: `Copy of ${source.title}`.slice(0, 120), document: source.document, completion: source.completion, selected_template: source.selected_template, target_country: source.target_country, resume_convention: source.resume_convention }).select("id").single();
@@ -74,8 +101,21 @@ export const deleteCV = createServerFn({ method: "POST" }).middleware([requireSu
   return { ok: true };
 });
 
+export const prepareCVDownload = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: cvId(input.id) })).handler(async ({ data, context }) => {
+  if (!data.id) throw new Error("This CV is unavailable.");
+  const [{ data: cv, error }, plan] = await Promise.all([
+    context.supabase.from("cvs").select("selected_template").eq("id", data.id).is("archived_at", null).maybeSingle(),
+    ownerPlan(context),
+  ]);
+  if (error || !cv) throw new Error("This CV is unavailable.");
+  if (!canDownloadTemplate(plan, templateAccess(cv.selected_template))) throw new Error("Upgrade to Premium to download a CV using this Premium template.");
+  return { ok: true };
+});
+
 export const recordCVDownload = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown; template: unknown }) => ({ id: cvId(input.id), template: text(input.template, 80) || "atlas" })).handler(async ({ data, context }) => {
   if (!data.id) throw new Error("This CV is unavailable.");
+  const plan = await ownerPlan(context);
+  if (!canDownloadTemplate(plan, templateAccess(data.template))) throw new Error("Upgrade to Premium to download a CV using this Premium template.");
   const { error } = await context.supabase.from("cv_download_events").insert({ cv_id: data.id, owner_id: context.userId, template_slug: data.template, source: "private" });
   if (error) throw new Error("This PDF download could not be recorded.");
   return { ok: true };
@@ -145,6 +185,6 @@ export const saveSuggestions = createServerFn({ method: "POST" }).middleware([re
   return { ok: true };
 });
 
-export type CVRecord = { id: string; title: string; document: CVDocument; completion: number; selected_template: string; target_country: string; resume_convention: string; is_public: boolean; share_token: string; updated_at: string };
+export type CVRecord = { id: string; title: string; document: CVDocument; completion: number; selected_template: string; target_country: string; resume_convention: string; is_public: boolean; share_token: string; updated_at: string; plan: "free" | "premium"; canDownload: boolean };
 export type StoredSuggestions = { id: string; job_description: string; suggestions: SuggestionSet; created_at: string };
 export type CVShareRecipient = { id: string; recipient_email: string; created_at: string };

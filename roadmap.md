@@ -36,3 +36,4 @@
 - [x] Pricing page refinement — complete public plan comparison, transparent upgrade guide, FAQs, and search metadata
 
 - [x] Shared footer credit — consistent legal links and Technical Himanshu attribution across public and signed-in pages
+- [x] Plan access enforcement — one-CV/three-template Free Forever access, unlimited Premium access, protected-template watermark, and template filters

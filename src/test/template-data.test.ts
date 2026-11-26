@@ -13,4 +13,9 @@ describe("HurryCV template library", () => {
 
     expect(new Set(visualSignatures)).toHaveLength(templates.length);
   });
+
+  it("keeps exactly three templates available on Free Forever", () => {
+    expect(templates.filter((template) => template.access === "free").map((template) => template.slug)).toEqual(["atlas", "north", "vertex"]);
+    expect(templates.filter((template) => template.access === "premium")).toHaveLength(17);
+  });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canRequestPremiumUpgrade, normalizePlanKey } from "@/lib/plan-data";
+import { canCreateCV, canDownloadTemplate, canRequestPremiumUpgrade, freeCVLimit, freeTemplateLimit, normalizePlanKey } from "@/lib/plan-data";
 import { currencyOptions, freePlanPrice, normalizeCurrency, premiumLifetimePrice } from "@/lib/currency-data";
 
 describe("Free Forever plan access", () => {
@@ -13,6 +13,20 @@ describe("Free Forever plan access", () => {
     expect(canRequestPremiumUpgrade("free", false)).toBe(true);
     expect(canRequestPremiumUpgrade("free", true)).toBe(false);
     expect(canRequestPremiumUpgrade("premium", false)).toBe(false);
+  });
+
+  it("limits Free Forever to one CV and three templates", () => {
+    expect(freeCVLimit).toBe(1);
+    expect(freeTemplateLimit).toBe(3);
+    expect(canCreateCV("free", 0)).toBe(true);
+    expect(canCreateCV("free", 1)).toBe(false);
+    expect(canCreateCV("premium", 999)).toBe(true);
+  });
+
+  it("allows Premium templates to be edited but not downloaded on Free Forever", () => {
+    expect(canDownloadTemplate("free", "free")).toBe(true);
+    expect(canDownloadTemplate("free", "premium")).toBe(false);
+    expect(canDownloadTemplate("premium", "premium")).toBe(true);
   });
 });
 
