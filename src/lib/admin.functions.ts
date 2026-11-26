@@ -98,12 +98,12 @@ export const updateAdminMembership = createServerFn({ method: "POST" }).middlewa
   if (!data.id) throw new Error("Choose an account first.");
   const supabaseAdmin = await adminClient();
   const reviewedAt = new Date().toISOString();
-  const { error } = await supabaseAdmin.from("profiles").upsert({ id: data.id, plan_key: data.plan, plan_updated_at: reviewedAt }, { onConflict: "id" });
-  if (error) throw new Error("This membership plan could not be updated.");
+  const { data: profile, error } = await supabaseAdmin.from("profiles").upsert({ id: data.id, plan_key: data.plan, plan_updated_at: reviewedAt }, { onConflict: "id" }).select("id, plan_key, plan_updated_at").single();
+  if (error || !profile || profile.plan_key !== data.plan) throw new Error("This membership plan could not be updated.");
   const { error: pendingRequestError } = await supabaseAdmin.from("plan_upgrade_requests").update({ status: data.plan === "premium" ? "approved" : "rejected", reviewed_by: context.userId, reviewed_at: reviewedAt, updated_at: reviewedAt }).eq("owner_id", data.id).eq("status", "pending");
   if (pendingRequestError) throw new Error("The related upgrade request could not be updated.");
   await recordActivity(context.userId, data.plan === "premium" ? "assigned" : "revoked", "membership_plan", data.id, { plan: data.plan });
-  return { ok: true };
+  return { ok: true, plan: normalizeMembershipPlan(profile.plan_key), updatedAt: profile.plan_updated_at };
 });
 
 export const deleteAdminUser = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: identifier(input.id) })).handler(async ({ data, context }) => {
