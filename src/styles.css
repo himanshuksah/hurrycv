@@ -203,6 +203,27 @@
 .workspace-page, .admin-console { background: var(--color-surface); }
 .workspace-page > section:first-of-type, .admin-console > section:first-of-type { background: var(--color-background); }
 .workspace-page h1, .admin-console h1 { font-family: var(--font-display); }
+.admin-console .page-intro { background: linear-gradient(105deg, var(--color-background) 0%, var(--color-brand-soft) 100%); }
+.admin-console [class~="bg-card"] { border-radius: var(--radius); box-shadow: var(--shadow-card); }
+.admin-console [class~="bg-card"] > [class*="border-b"]:first-child { background: color-mix(in oklab, var(--color-surface) 66%, var(--color-card)); }
+.admin-console button:not([role="switch"]) { border-radius: calc(var(--radius) - 2px); font-weight: 700; }
+.admin-console button[class*="bg-primary"] { box-shadow: var(--shadow-brand); }
+.admin-console button[class*="bg-primary"]:hover { box-shadow: var(--shadow-card); }
+.admin-console input, .admin-console textarea, .admin-console [role="combobox"] { border-radius: calc(var(--radius) - 2px); background: var(--color-background); }
+.admin-console table thead { background: var(--color-surface-strong); }
+.admin-console table th { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.admin-console table tbody tr { transition: background-color 160ms ease; }
+.admin-console table tbody tr:hover { background: var(--color-accent); }
+.admin-console [class*="sticky"] { border-radius: var(--radius); }
+.admin-console [class*="uppercase"][class*="text-primary"] { letter-spacing: 0.1em; }
+.admin-console nav button { min-height: 2.7rem; border-radius: calc(var(--radius) - 2px); }
+@media (min-width: 64rem) {
+  .admin-console nav button { width: 100%; padding-inline: 0.9rem; }
+}
+@media (max-width: 64rem) {
+  .admin-console .page-intro > div { padding-block: 1.5rem; }
+  .admin-console [class~="bg-card"] { box-shadow: none; }
+}
 .template-sheet { border-radius: 0.375rem; }
 
 .template-sheet { min-height: 29rem; overflow: hidden; border: 1px solid var(--color-border); background: var(--color-card); padding: 1.75rem; color: var(--color-foreground); box-shadow: var(--shadow-card); }
