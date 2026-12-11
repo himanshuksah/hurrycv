@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isDeletionConfirmed } from "@/lib/account-data";
+import { isAccountActive } from "@/lib/admin-data";
 import { normalizeProfileInput } from "@/lib/profile-data";
 
 const requestId = (value: unknown) => typeof value === "string" ? value.trim().slice(0, 80) : "";
@@ -18,6 +19,8 @@ export const saveProfile = createServerFn({ method: "POST" }).middleware([requir
 });
 
 export const exportAccountData = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { data: access, error: accessError } = await context.supabase.from("profiles").select("account_status").eq("id", context.userId).maybeSingle();
+  if (accessError || !isAccountActive(access?.account_status)) throw new Error("This account is not active.");
   const [profile, cvs, suggestions] = await Promise.all([
     context.supabase.from("profiles").select("display_name, locale, created_at, updated_at").eq("id", context.userId).maybeSingle(),
     context.supabase.from("cvs").select("title, document, selected_template, completion, created_at, updated_at").order("created_at", { ascending: true }),
