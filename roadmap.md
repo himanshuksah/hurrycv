@@ -41,3 +41,4 @@
 - [x] Admin workflow upgrade — dashboard metrics, secure user invitations, and automatic template previews
 - [x] Admin users page refinement — place a clear Create User action within the Users area and align its design with the administrator panel
 - [x] Admin interface consistency — unify buttons, controls, cards, filters, and panel spacing across the administrator workspace
+- [ ] Public GitHub release hardening — remove tracked local configuration, apply Technical Himanshu branding, and resolve deep security findings before public release

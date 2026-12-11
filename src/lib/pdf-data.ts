@@ -6,7 +6,7 @@ export function pdfFilename(title: string): string {
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 80);
-  return `${cleaned || "hurrycv-cv"}.pdf`;
+  return `${cleaned || "technical-himanshu-cv"}.pdf`;
 }
 
 export function printPageSize(pageSize: CVDesign["pageSize"]): "A4" | "Letter" {

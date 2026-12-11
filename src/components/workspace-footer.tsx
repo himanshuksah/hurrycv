@@ -11,7 +11,7 @@ export function WorkspaceFooter() {
         <Link to="/terms" className="hover:text-primary">Terms</Link>
         <Link to="/contact" className="hover:text-primary">Contact</Link>
       </div>
-      <p><Link to="/" className="font-semibold text-primary hover:underline">HurryCV</Link> Copyright © {copyrightYears} All Rights Reserved. Created with <span aria-label="love" role="img">❤️</span> By <a href="https://technicalhimanshu.in/" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">Technical Himanshu</a>.</p>
+      <p><Link to="/" className="font-semibold text-primary hover:underline">Technical Himanshu CV Builder</Link> Copyright © {copyrightYears} All Rights Reserved. Created by <a href="https://technicalhimanshu.in/" target="_blank" rel="noreferrer" className="font-semibold text-primary hover:underline">Technical Himanshu</a>.</p>
     </div>
   </footer>;
 }

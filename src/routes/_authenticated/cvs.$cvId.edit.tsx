@@ -5,7 +5,7 @@ import { pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/_authenticated/cvs/$cvId/edit")({
   staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>) => ({ ...(search["import"] === true ? { import: true } : {}) }),
-  head: () => pageHead("CV workspace", "Edit your private HurryCV document.", "/cvs/$cvId/edit", true),
+  head: () => pageHead("CV workspace", "Edit your private Technical Himanshu CV Builder document.", "/cvs/$cvId/edit", true),
   component: CVBuilderRoute,
 });
 

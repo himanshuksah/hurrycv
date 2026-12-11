@@ -9,7 +9,7 @@ export const Route = createFileRoute("/cv/$shareToken")({
   loader: ({ params }) => getPublicCV({ data: { shareToken: params.shareToken } }),
   head: ({ loaderData, params }) => {
     const cv = loaderData as PublicCV | null | undefined;
-    return cv ? pageHead(`${cv.document.personal.fullName || cv.title} CV`, `View ${cv.document.personal.fullName || "this candidate"}'s CV on HurryCV.`, `/cv/${params.shareToken}`, true) : pageHead("CV unavailable", "This shared CV is unavailable.", `/cv/${params.shareToken}`, true);
+    return cv ? pageHead(`${cv.document.personal.fullName || cv.title} CV`, `View ${cv.document.personal.fullName || "this candidate"}'s CV on Technical Himanshu CV Builder.`, `/cv/${params.shareToken}`, true) : pageHead("CV unavailable", "This shared CV is unavailable.", `/cv/${params.shareToken}`, true);
   },
   component: PublicCVRoute,
   errorComponent: () => <PublicCVPage cv={null} shareToken="" />,

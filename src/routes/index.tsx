@@ -6,6 +6,6 @@ import { pageHead } from "@/lib/seo";
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  head: () => pageHead("HurryCV — Create Your CV. Get Hired Faster.", "Create a polished CV with original professional templates from HurryCV.", "/"),
+  head: () => pageHead("Technical Himanshu CV Builder — Create Your CV. Get Hired Faster.", "Create a polished CV with original professional templates from Technical Himanshu CV Builder.", "/"),
   component: HomePage,
 });

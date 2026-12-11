@@ -7,7 +7,7 @@ export const Route = createFileRoute("/templates/$slug")({
   head: ({ params }) => {
     const template = templates.find((item) => item.slug === params.slug);
     const name = template?.name ?? "Template";
-    return pageHead(`${name} CV template`, `Preview the ${name} template from HurryCV.`, `/templates/${params.slug}`);
+    return pageHead(`${name} CV template`, `Preview the ${name} template from Technical Himanshu CV Builder.`, `/templates/${params.slug}`);
   },
   component: TemplatePreviewRoute,
 });

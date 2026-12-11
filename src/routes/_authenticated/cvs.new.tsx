@@ -6,7 +6,7 @@ import { templates } from "@/lib/template-data";
 export const Route = createFileRoute("/_authenticated/cvs/new")({
   staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>) => ({ ...(typeof search["template"] === "string" ? { template: search["template"] } : {}), ...(search["import"] === true ? { import: true } : {}), ...(search["blank"] === true ? { blank: true } : {}) }),
-  head: () => pageHead("Create CV", "Start a private, editable HurryCV document.", "/cvs/new", true),
+  head: () => pageHead("Create CV", "Start a private, editable Technical Himanshu CV Builder document.", "/cvs/new", true),
   component: NewCVRoute,
 });
 

@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Footer } from "@/components/public-site";
 import { canUseExistingRecoverySession, getResetLinkState, validateSignUp, type ResetLinkState } from "@/lib/auth-data";
-import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 
 function GoogleMark() {
@@ -77,9 +76,9 @@ export function AuthPage({ selectedTemplate, startWithImport = false }: { select
 
   async function socialSignIn() {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (result.error) { toast.error(result.error.message); setBusy(false); return; }
-    if (!result.redirected) await continueToWorkspace();
+    const { data, error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin } });
+    if (error) { toast.error(error.message); setBusy(false); return; }
+    if (!data.url) await continueToWorkspace();
   }
 
   const title = mode === "sign-up" ? "Create your account" : mode === "recovery" ? "Reset your password" : "Welcome back";
@@ -89,7 +88,7 @@ export function AuthPage({ selectedTemplate, startWithImport = false }: { select
 }
 
 export function ResetPasswordPage() {
-  const recoveryMarkerKey = "hurrycv-password-recovery";
+  const recoveryMarkerKey = "technical-himanshu-password-recovery";
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);

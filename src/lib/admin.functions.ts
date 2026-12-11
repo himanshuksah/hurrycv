@@ -288,7 +288,7 @@ export const saveAdminEmailSetting = createServerFn({ method: "POST" }).middlewa
   await assertAdministrator(context);
   if (!data.key) throw new Error("Enter an email setting label.");
   const supabaseAdmin = await adminClient();
-  const { error } = await supabaseAdmin.from("email_settings").upsert({ setting_key: data.key, enabled: data.enabled, sender_name: data.senderName || "HurryCV", reply_to_email: data.replyToEmail, updated_by: context.userId, updated_at: new Date().toISOString() });
+  const { error } = await supabaseAdmin.from("email_settings").upsert({ setting_key: data.key, enabled: data.enabled, sender_name: data.senderName || "Technical Himanshu CV Builder", reply_to_email: data.replyToEmail, updated_by: context.userId, updated_at: new Date().toISOString() });
   if (error) throw new Error("This email setting could not be saved.");
   await recordActivity(context.userId, "updated", "email_setting", null, { key: data.key, enabled: data.enabled });
   return { ok: true };

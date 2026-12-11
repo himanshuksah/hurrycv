@@ -5,6 +5,6 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/plan")({
   staticData: { sitemap: false },
-  head: () => pageHead("Your HurryCV plan", "View your private HurryCV plan, compare lifetime Premium access, and manage your upgrade request.", "/plan", true),
+  head: () => pageHead("Your Technical Himanshu CV Builder plan", "View your private Technical Himanshu CV Builder plan, compare lifetime Premium access, and manage your upgrade request.", "/plan", true),
   component: PlanPage,
 });

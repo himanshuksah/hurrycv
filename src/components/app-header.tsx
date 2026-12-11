@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import defaultProfileAvatar from "@/assets/hurrycv-default-profile.png.asset.json";
-import hurrycvLogo from "@/assets/hurrycv-logo-transparent.png.asset.json";
+import technicalHimanshuLogo from "@/assets/technical-himanshu-cv-logo.png.asset.json";
 
 type HeaderVariant = "public" | "workspace";
 
@@ -25,10 +24,10 @@ const workspaceLinks = [
 export function SiteBrand({ compact = false }: { compact?: boolean }) {
   return (
     <div className="inline-flex items-center gap-2.5">
-      <Link to="/" className={`grid shrink-0 place-items-center transition-all duration-200 ${compact ? "h-10 w-12" : "h-14 w-16"}`} aria-label="HurryCV home"><img src={hurrycvLogo.url} alt="" className="h-full w-full object-contain" /></Link>
+      <Link to="/" className={`grid shrink-0 place-items-center transition-all duration-200 ${compact ? "h-10 w-12" : "h-14 w-16"}`} aria-label="Technical Himanshu home"><img src={technicalHimanshuLogo.url} alt="Technical Himanshu CV Builder" className="h-full w-full object-contain" /></Link>
       <span className="grid leading-none">
-        <Link to="/" className={`font-extrabold tracking-normal text-foreground transition-all duration-200 ${compact ? "text-lg" : "text-xl"}`} aria-label="HurryCV home">HurryCV</Link>
-         <a href="https://technicalhimanshu.in" target="_blank" rel="noreferrer" className={`font-semibold text-muted-foreground hover:text-primary ${compact ? "mt-1 text-[0.65rem]" : "mt-1.5 text-xs"}`}>by Technical Himanshu</a>
+         <Link to="/" className={`font-extrabold tracking-normal text-foreground transition-all duration-200 ${compact ? "text-lg" : "text-xl"}`} aria-label="Technical Himanshu home">Technical Himanshu</Link>
+         <span className={`font-semibold text-muted-foreground ${compact ? "mt-1 text-[0.65rem]" : "mt-1.5 text-xs"}`}>CV Builder</span>
       </span>
     </div>
   );
@@ -91,7 +90,7 @@ export function AppHeader({ variant }: { variant: HeaderVariant }) {
           {isWorkspace && isAdmin ? <Link to="/admin" activeProps={{ className: "bg-card text-primary shadow-card" }} inactiveProps={{ className: "text-muted-foreground" }} className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition hover:bg-card hover:text-foreground"><ShieldCheck size={16} />Admin</Link> : null}
         </nav>
         <div className="flex items-center gap-2">
-          {isWorkspace ? <div className="group relative"><Button asChild variant="secondary" size="icon" className="h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-background bg-accent p-0 shadow-card ring-1 ring-border"><Link to="/settings" aria-label="Account"><img src={userAvatar || defaultProfileAvatar.url} alt={userAvatar ? "Your profile" : "Default profile"} className="block aspect-square h-full w-full rounded-full object-cover" /></Link></Button><div className="absolute right-0 top-full z-40 hidden w-44 pt-2 group-hover:block group-focus-within:block"><div className="grid border border-border bg-popover p-1 shadow-card"><Link to="/plan" className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium text-popover-foreground hover:bg-accent"><Crown size={16} />Premium plan</Link><Link to="/settings" className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium text-popover-foreground hover:bg-accent"><UserRound size={16} />Settings</Link><Button variant="text" size="sm" className="justify-start rounded-sm px-3 text-destructive hover:bg-accent hover:text-destructive" onClick={() => void signOut()}><LogOut size={16} />Logout</Button></div></div></div> : <><Button asChild variant="text"><Link to="/auth">Sign in</Link></Button><Button asChild><Link to="/templates">Create my CV <Plus size={16} /></Link></Button></>}
+          {isWorkspace ? <div className="group relative"><Button asChild variant="secondary" size="icon" className="h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-background bg-accent p-0 shadow-card ring-1 ring-border"><Link to="/settings" aria-label="Account">{userAvatar ? <img src={userAvatar} alt="Your profile" className="block aspect-square h-full w-full rounded-full object-cover" /> : <UserRound aria-hidden="true" size={22} />}</Link></Button><div className="absolute right-0 top-full z-40 hidden w-44 pt-2 group-hover:block group-focus-within:block"><div className="grid border border-border bg-popover p-1 shadow-card"><Link to="/plan" className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium text-popover-foreground hover:bg-accent"><Crown size={16} />Premium plan</Link><Link to="/settings" className="flex items-center gap-2 rounded-sm px-3 py-2 text-sm font-medium text-popover-foreground hover:bg-accent"><UserRound size={16} />Settings</Link><Button variant="text" size="sm" className="justify-start rounded-sm px-3 text-destructive hover:bg-accent hover:text-destructive" onClick={() => void signOut()}><LogOut size={16} />Logout</Button></div></div></div> : <><Button asChild variant="text"><Link to="/auth">Sign in</Link></Button><Button asChild><Link to="/templates">Create my CV <Plus size={16} /></Link></Button></>}
         </div>
         </div>
         <Button variant="secondary" size="icon" className="md:hidden" aria-label="Toggle navigation" onClick={() => setOpen((value) => !value)}>

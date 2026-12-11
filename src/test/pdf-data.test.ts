@@ -8,7 +8,7 @@ describe("CV PDF export data", () => {
   });
 
   it("uses a dependable filename for a blank title", () => {
-    expect(pdfFilename("   ")).toBe("hurrycv-cv.pdf");
+    expect(pdfFilename("   ")).toBe("technical-himanshu-cv.pdf");
   });
 
   it("always exports CV downloads in A4 format", () => {

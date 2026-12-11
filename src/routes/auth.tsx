@@ -6,7 +6,7 @@ import { templates } from "@/lib/template-data";
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>) => ({ ...(typeof search["template"] === "string" && templates.some((item) => item.slug === search["template"]) ? { template: search["template"] } : {}), ...(search["import"] === true ? { import: true } : {}) }),
-  head: () => pageHead("Sign in", "Sign in or create your secure HurryCV account.", "/auth", true),
+  head: () => pageHead("Sign in", "Sign in or create your secure Technical Himanshu CV Builder account.", "/auth", true),
   component: AuthRoute,
 });
 

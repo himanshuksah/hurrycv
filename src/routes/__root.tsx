@@ -11,7 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportRuntimeError } from "../lib/error-reporting";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,7 +35,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportRuntimeError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -70,7 +70,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "HurryCV" },
+      { property: "og:site_name", content: "Technical Himanshu CV Builder" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
@@ -111,11 +111,11 @@ function RootComponent() {
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
-        window.localStorage.setItem("hurrycv-password-recovery", "true");
+        window.localStorage.setItem("technical-himanshu-password-recovery", "true");
         return;
       }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      if (event === "SIGNED_OUT") window.localStorage.removeItem("hurrycv-password-recovery");
+      if (event === "SIGNED_OUT") window.localStorage.removeItem("technical-himanshu-password-recovery");
       router.invalidate();
       if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
     });

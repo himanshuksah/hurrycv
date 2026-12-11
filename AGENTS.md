@@ -40,7 +40,7 @@ use the editor.
 - Keep authentication form validation in a browser-safe domain module so the public account experience remains portable to the planned PHP/MySQL backend.
 - Keep CV builder design settings and section order inside the portable CV document contract, while the selected template remains a searchable CV field.
 - Keep CV screen previews and print output on one reusable browser-safe document renderer so PDF layout remains aligned with the selected template and design settings.
-- Keep public and signed-in navigation in one reusable browser-safe header so HurryCV’s brand and responsive behavior stay consistent across the product.
+- Keep public and signed-in navigation in one reusable browser-safe header so the Technical Himanshu CV Builder brand and responsive behavior stay consistent across the product.
 - Keep public and signed-in footer credit in reusable components so legal links, brand attribution, and footer details stay consistent.
 - Keep resume originals in private storage and parsing results in owner-scoped import records; merge only user-selected sections into the portable CV document contract.
 - Keep cross-account administrator actions in authenticated server functions that verify the administrator role before privileged access and write an activity log after each correction or removal.
