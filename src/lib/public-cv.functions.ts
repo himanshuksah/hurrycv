@@ -6,6 +6,7 @@ import { isShareToken, readDocument } from "@/lib/cv-data";
 import { normalizeShareEmail } from "@/lib/cv-sharing-data";
 import { canShareTemplate } from "@/lib/plan-data";
 import { templates } from "@/lib/template-data";
+import { isAccountActive } from "@/lib/admin-data";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 function createPublicClient() {
@@ -45,15 +46,18 @@ export const getEmailSharedCV = createServerFn({ method: "POST" })
   .inputValidator((input: { shareToken: unknown }) => ({ shareToken: isShareToken(input.shareToken) ? input.shareToken : null }))
   .handler(async ({ data, context }) => {
     if (!data.shareToken) return null;
-    const { data: identity, error: identityError } = await context.supabase.auth.getUser();
+    const [{ data: identity, error: identityError }, { data: profile, error: profileError }] = await Promise.all([
+      context.supabase.auth.getUser(),
+      context.supabase.from("profiles").select("account_status").eq("id", context.userId).maybeSingle(),
+    ]);
     const recipientEmail = normalizeShareEmail(identity.user?.email);
-    if (identityError || !identity.user?.email_confirmed_at || !recipientEmail) return null;
+    if (identityError || profileError || !isAccountActive(profile?.account_status) || !identity.user?.email_confirmed_at || !recipientEmail) return null;
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row, error: cvError } = await supabaseAdmin.from("cvs").select("id, title, document, selected_template, share_token").eq("share_token", data.shareToken).is("archived_at", null).maybeSingle();
+    const { data: row, error: cvError } = await supabaseAdmin.from("cvs").select("id, owner_id, title, document, selected_template, share_token").eq("share_token", data.shareToken).is("archived_at", null).maybeSingle();
     const template = templates.find((item) => item.slug === row?.selected_template);
     if (cvError || !row || !template || !canShareTemplate(template.access)) return null;
-    const { data: recipient, error: recipientError } = await supabaseAdmin.from("cv_share_recipients").select("id").eq("cv_id", row.id).eq("recipient_email", recipientEmail).maybeSingle();
+    const { data: recipient, error: recipientError } = await supabaseAdmin.from("cv_share_recipients").select("id").eq("cv_id", row.id).eq("owner_id", row.owner_id).eq("recipient_email", recipientEmail).maybeSingle();
     if (recipientError || !recipient) return null;
 
     const document = readDocument(row.document);

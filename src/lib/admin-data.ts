@@ -25,6 +25,10 @@ export function normalizeAccountStatus(value: unknown): AccountStatus {
   return allowed(value, accountStatuses, "active");
 }
 
+export function isAccountActive(value: unknown): boolean {
+  return value === "active";
+}
+
 export function normalizeMembershipPlan(value: unknown): MembershipPlan {
   return allowed(value, membershipPlans, "free");
 }
