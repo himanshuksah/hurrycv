@@ -85,6 +85,20 @@
       "when": 1795356400450,
       "tag": "0011_add_free_forever_plan_and_upgrade_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797000987367,
+      "tag": "0012_protect_suspended_cv_access_and_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797001034250,
+      "tag": "0013_block_suspended_private_cv_data",
+      "breakpoints": true
     }
   ]
 }

@@ -278,7 +278,7 @@ export const saveAdminSetting = createServerFn({ method: "POST" }).middleware([r
   await assertAdministrator(context);
   if (!data.key || typeof data.value !== "object" || data.value === null) throw new Error("Enter a setting label and value.");
   const supabaseAdmin = await adminClient();
-  const { error } = await supabaseAdmin.from("site_settings").upsert({ setting_key: data.key, setting_value: data.value as Json, updated_by: context.userId, updated_at: new Date().toISOString() });
+  const { error } = await supabaseAdmin.from("site_settings").upsert({ setting_key: data.key, setting_value: data.value as Exclude<Json, null>, updated_by: context.userId, updated_at: new Date().toISOString() });
   if (error) throw new Error("This setting could not be saved.");
   await recordActivity(context.userId, "updated", "site_setting", null, { key: data.key });
   return { ok: true };

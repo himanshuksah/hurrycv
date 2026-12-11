@@ -673,6 +673,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_current_account_active: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "user" | "admin"

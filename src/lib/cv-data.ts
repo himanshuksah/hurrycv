@@ -141,8 +141,8 @@ export function isSectionComplete(document: CVDocument, section: CVSectionKey): 
   return document.customSections.some((item) => item.title.trim() || item.entries.length > 0);
 }
 
-export function asJson(value: unknown): Json {
-  return value as Json;
+export function asJson(value: unknown): Exclude<Json, null> {
+  return value as Exclude<Json, null>;
 }
 
 export const cvDeleteConfirmation = "DELETE CV";
