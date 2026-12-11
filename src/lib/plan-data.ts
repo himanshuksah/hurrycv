@@ -22,3 +22,7 @@ export function canCreateCV(plan: PlanKey, ownedCVCount: number): boolean {
 export function canDownloadTemplate(plan: PlanKey, templateAccess: "free" | "premium"): boolean {
   return plan === "premium" || templateAccess === "free";
 }
+
+export function canShareTemplate(templateAccess: "free" | "premium"): boolean {
+  return templateAccess === "free";
+}

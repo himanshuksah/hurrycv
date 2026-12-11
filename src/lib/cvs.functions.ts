@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { asJson, blankDocument, cvCompletion, readDocument, readSuggestions, type CVDocument, type SuggestionSet } from "@/lib/cv-data";
 import { isShareEmail, normalizeShareEmail } from "@/lib/cv-sharing-data";
-import { canCreateCV, canDownloadTemplate, normalizePlanKey } from "@/lib/plan-data";
+import { canCreateCV, canDownloadTemplate, canShareTemplate, normalizePlanKey } from "@/lib/plan-data";
 import { templates } from "@/lib/template-data";
 
 const text = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -123,6 +123,9 @@ export const recordCVDownload = createServerFn({ method: "POST" }).middleware([r
 
 export const publishCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: cvId(input.id) })).handler(async ({ data, context }) => {
   if (!data.id) throw new Error("This CV is unavailable.");
+  const { data: cv, error: cvError } = await context.supabase.from("cvs").select("selected_template").eq("id", data.id).is("archived_at", null).maybeSingle();
+  if (cvError || !cv) throw new Error("This CV is unavailable.");
+  if (!canShareTemplate(templateAccess(cv.selected_template))) throw new Error("Premium template CVs cannot be shared publicly. Choose a Free template to share this CV.");
   const { data: saved, error } = await context.supabase.from("cvs").update({ is_public: true }).eq("id", data.id).is("archived_at", null).select("is_public, share_token").maybeSingle();
   if (error || !saved) throw new Error("This CV could not be shared.");
   return saved;

@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { isShareToken, readDocument } from "@/lib/cv-data";
 import { normalizeShareEmail } from "@/lib/cv-sharing-data";
+import { canShareTemplate } from "@/lib/plan-data";
 import { templates } from "@/lib/template-data";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -34,14 +35,9 @@ export const getPublicCV = createServerFn({ method: "GET" })
     if (!row || !templates.some((template) => template.slug === row.selected_template)) return null;
 
     const document = readDocument(row.document);
-    let photoUrl: string | null = null;
-    if (document.personal.photoPath) {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: signedPhoto } = await supabaseAdmin.storage.from("cv-photos").createSignedUrl(document.personal.photoPath, 600);
-      photoUrl = signedPhoto?.signedUrl ?? null;
-    }
-
-    return { title: row.title, document, selected_template: row.selected_template, share_token: row.share_token, photoUrl };
+    const template = templates.find((item) => item.slug === row.selected_template);
+    if (!template || !canShareTemplate(template.access)) return null;
+    return { title: row.title, document, selected_template: row.selected_template, share_token: row.share_token, photoUrl: null };
   });
 
 export const getEmailSharedCV = createServerFn({ method: "POST" })
@@ -51,19 +47,15 @@ export const getEmailSharedCV = createServerFn({ method: "POST" })
     if (!data.shareToken) return null;
     const { data: identity, error: identityError } = await context.supabase.auth.getUser();
     const recipientEmail = normalizeShareEmail(identity.user?.email);
-    if (identityError || !recipientEmail) return null;
+    if (identityError || !identity.user?.email_confirmed_at || !recipientEmail) return null;
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error: cvError } = await supabaseAdmin.from("cvs").select("id, title, document, selected_template, share_token").eq("share_token", data.shareToken).is("archived_at", null).maybeSingle();
-    if (cvError || !row || !templates.some((template) => template.slug === row.selected_template)) return null;
+    const template = templates.find((item) => item.slug === row?.selected_template);
+    if (cvError || !row || !template || !canShareTemplate(template.access)) return null;
     const { data: recipient, error: recipientError } = await supabaseAdmin.from("cv_share_recipients").select("id").eq("cv_id", row.id).eq("recipient_email", recipientEmail).maybeSingle();
     if (recipientError || !recipient) return null;
 
     const document = readDocument(row.document);
-    let photoUrl: string | null = null;
-    if (document.personal.photoPath) {
-      const { data: signedPhoto } = await supabaseAdmin.storage.from("cv-photos").createSignedUrl(document.personal.photoPath, 600);
-      photoUrl = signedPhoto?.signedUrl ?? null;
-    }
-    return { title: row.title, document, selected_template: row.selected_template, share_token: row.share_token, photoUrl };
+    return { title: row.title, document, selected_template: row.selected_template, share_token: row.share_token, photoUrl: null };
   });

@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { exceptionalAccessExpiry, isAdminInviteValid, isExceptionalAccessValid, normalizeAccountStatus, normalizeAdminInviteInput, normalizeMembershipPlan, normalizeTemplateInput } from "@/lib/admin-data";
-import { readDocument } from "@/lib/cv-data";
+import { isAdminInviteValid, normalizeAccountStatus, normalizeAdminInviteInput, normalizeMembershipPlan, normalizeTemplateInput } from "@/lib/admin-data";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -116,6 +115,7 @@ export const updateAdminUser = createServerFn({ method: "POST" }).middleware([re
 export const updateAdminMembership = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown; plan: unknown }) => ({ id: identifier(input.id), plan: normalizeMembershipPlan(input.plan) })).handler(async ({ data, context }) => {
   await assertAdministrator(context);
   if (!data.id) throw new Error("Choose an account first.");
+  if (data.id === context.userId) throw new Error("A different administrator must change your own membership plan.");
   const supabaseAdmin = await adminClient();
   const reviewedAt = new Date().toISOString();
   const { data: profile, error } = await supabaseAdmin.from("profiles").upsert({ id: data.id, plan_key: data.plan, plan_updated_at: reviewedAt }, { onConflict: "id" }).select("id, plan_key, plan_updated_at").single();
@@ -214,23 +214,13 @@ export const listAdminCVs = createServerFn({ method: "POST" }).middleware([requi
 export const grantAdminCVAccess = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { cvId: unknown; reason: unknown }) => ({ cvId: identifier(input.cvId), reason: text(input.reason, 600) })).handler(async ({ data, context }) => {
   await assertAdministrator(context);
   if (!data.cvId || data.reason.length < 10) throw new Error("Explain why this private CV needs an exceptional review.");
-  const supabaseAdmin = await adminClient();
-  const expiresAt = exceptionalAccessExpiry();
-  const { error } = await supabaseAdmin.from("cv_exceptional_access").insert({ cv_id: data.cvId, administrator_id: context.userId, reason: data.reason, expires_at: expiresAt });
-  if (error) throw new Error("Exceptional access could not be granted.");
-  await recordActivity(context.userId, "granted", "cv_exceptional_access", data.cvId, { expiresAt, reason: data.reason });
-  return { expiresAt };
+  throw new Error("Private CV review is temporarily unavailable while independent approval is required.");
 });
 
 export const getAdminCV = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input: { id: unknown }) => ({ id: identifier(input.id) })).handler(async ({ data, context }) => {
   await assertAdministrator(context);
-  const supabaseAdmin = await adminClient();
-  const { data: grant, error: grantError } = await supabaseAdmin.from("cv_exceptional_access").select("expires_at").eq("cv_id", data.id).eq("administrator_id", context.userId).gt("expires_at", new Date().toISOString()).order("expires_at", { ascending: false }).limit(1).maybeSingle();
-  if (grantError || !grant || !isExceptionalAccessValid(grant.expires_at)) throw new Error("Request an exceptional-access grant before opening private CV content.");
-  const { data: row, error } = await supabaseAdmin.from("cvs").select("id, title, document, selected_template, updated_at").eq("id", data.id).maybeSingle();
-  if (error || !row) throw new Error("This CV is unavailable.");
-  await recordActivity(context.userId, "viewed", "private_cv", data.id, { expiresAt: grant.expires_at });
-  return { ...row, document: readDocument(row.document), expiresAt: grant.expires_at };
+  if (!data.id) throw new Error("This CV is unavailable.");
+  throw new Error("Private CV review is temporarily unavailable while independent approval is required.");
 });
 
 export const listAdminContent = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {

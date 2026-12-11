@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canCreateCV, canDownloadTemplate, canRequestPremiumUpgrade, freeCVLimit, freeTemplateLimit, normalizePlanKey } from "@/lib/plan-data";
+import { canCreateCV, canDownloadTemplate, canRequestPremiumUpgrade, canShareTemplate, freeCVLimit, freeTemplateLimit, normalizePlanKey } from "@/lib/plan-data";
 import { currencyOptions, freePlanPrice, normalizeCurrency, premiumLifetimePrice } from "@/lib/currency-data";
 
 describe("Free Forever plan access", () => {
@@ -27,6 +27,11 @@ describe("Free Forever plan access", () => {
     expect(canDownloadTemplate("free", "free")).toBe(true);
     expect(canDownloadTemplate("free", "premium")).toBe(false);
     expect(canDownloadTemplate("premium", "premium")).toBe(true);
+  });
+
+  it("allows only Free templates to be shared outside the owner workspace", () => {
+    expect(canShareTemplate("free")).toBe(true);
+    expect(canShareTemplate("premium")).toBe(false);
   });
 });
 

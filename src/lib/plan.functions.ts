@@ -54,6 +54,7 @@ export const reviewPlanUpgradeRequest = createServerFn({ method: "POST" }).middl
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: request, error: requestError } = await supabaseAdmin.from("plan_upgrade_requests").select("id, owner_id, status").eq("id", data.id).maybeSingle();
   if (requestError || !request) throw new Error("This upgrade request is unavailable.");
+  if (request.owner_id === context.userId) throw new Error("A different administrator must review your own Premium request.");
   const { error } = await supabaseAdmin.from("plan_upgrade_requests").update({ status: data.status, reviewed_by: context.userId, reviewed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", data.id);
   if (error) throw new Error("This upgrade request could not be reviewed.");
   if (data.status === "approved") {
